@@ -1,0 +1,6 @@
+# Kaynak kitap ve yerel veriler depoya girmesin
+*.pdf
+ornek-projeler/beceri-paylasim/sunumlar.json*
+node_modules/
+.DS_Store
+Thumbs.db

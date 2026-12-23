@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proje: Platform oyunu | İşleyiş</title>
+<meta name="description" content="Durum, zaman ve çarpışmayla küçük bir dünya.">
+<meta name="theme-color" content="#182221">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23182221'/%3E%3Cpath d='M9 5H5.5v22h3.5M23 5h3.5v22h-3.5' fill='none' stroke='%23ebe8dc' stroke-width='2.5'/%3E%3Cpath d='M11 9h10v3H11zM11 20h10v3H11z' fill='%23b9c4bc'/%3E%3Cpath d='M11 14.5h10v3H11z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/isleyis.css">
+<script defer src="../js/harita.js"></script>
+<script defer src="../js/kabuk.js"></script>
+<script defer src="../js/dil.js"></script>
+<script defer src="../js/yorumla.js"></script>
+<script defer src="../js/calistir.js"></script>
+<script defer src="../js/bilesen.js"></script>
+<script defer src="../js/konu/oyun.js"></script>
+</head>
+<body data-konu="oyun" data-kok="../">
+<noscript><p>Bu site JavaScript'i JavaScript ile anlatıyor. Örneklerin çalışması için tarayıcında JavaScript'i açman gerekiyor.</p></noscript>
+<main>
+<h1>Proje: Platform oyunu</h1>
+<p class="giris">Ekranda tıkır tıkır işleyen bir dünya var ama içeride olan basit: bir durum nesnesi, saniyede altmış kez yenisiyle değiştiriliyor. Önce oyna, sonra bu cümleyi parça parça açalım.</p>
+
+<div class="oyun-alani" id="oyun"></div>
+<p>Notaları topla, dikenlere ve gezen kirpilere değme. Klavyede <kbd>←</kbd> <kbd>→</kbd> yürütür, <kbd>↑</kbd> ya da <kbd>Boşluk</kbd> zıplatır, <kbd>Esc</kbd> duraklatır. Dokunmatik tahtada ve telefonda alttaki düğmeleri kullan.</p>
+
+<h2 id="harita">Bölüm, bir metindir</h2>
+<p>Bölümleri elle çizmek için ayrı bir araç gerekmez. Her karakter bir karedir; satırları alt alta yazınca harita gözle okunur. Kendi bölümünü çiz ve oyna:</p>
+<div class="alan genis" id="ciz"><h3>Bölüm atölyesi</h3>
+<p><code>#</code> duvar, <code>.</code> boşluk, <code>@</code> oyuncu, <code>o</code> nota, <code>^</code> diken, <code>=</code> yatay gezen kirpi, <code>|</code> dikey gezen kirpi, <code>v</code> düşüp baştan başlayan kirpi.</p></div>
+<p>Okuyucu iki tür şeyi ayırır. Duvar ve diken yerinden oynamaz, bir ızgarada durur. Oyuncu, nota ve kirpi hareket eder; onlar <strong>aktör</strong>dür ve konumları kesirli olabilir.</p>
+
+<h2 id="durum">Zaman akarken durum</h2>
+<p>Oyunun bilmesi gereken her şey tek nesnede: aktörler, sonuç (sürüyor, kaybetti ya da kazandı). Her karede bütün aktörlere “şu kadar süre geçti, yeni hâlin ne?” diye soruluyor ve yeni bir durum kuruluyor.</p>
+<pre><code>function ilerlet(durum, sure, tuslar) {
+  let aktorler = durum.aktorler.map(a => a.guncelle(sure, durum, tuslar));
+  let yeni = { ...durum, aktorler };
+  if (yeni.sonuc !== "sürüyor") return yeni;
+
+  const oyuncu = aktorler.find(a => a.tur === "oyuncu");
+  if (degiyorMu(yeni.bolum, oyuncu, "diken")) return { ...yeni, sonuc: "kaybetti" };
+  for (let a of aktorler) {
+    if (a !== oyuncu &amp;&amp; ustUste(a, oyuncu)) yeni = a.carpis(yeni);
+  }
+  return yeni;
+}</code></pre>
+<p>Her aktör aynı arayüzü sunar: <code>konum</code>, <code>boy</code>, <code>guncelle</code>, <code>carpis</code>. Bu yüzden döngünün kirpiyle notayı ayırt etmesine gerek yok. Yeni bir aktör türü eklemek, bu dört şeyi yazmaktır.</p>
+
+<h2 id="carpisma">Çarpışma: önce sor, sonra git</h2>
+<p>Gerçekçi fizik zordur, ihtiyacımız da yok. Oyuncuyu hareket ettirmeden önce gideceği yerin dolu olup olmadığına bakıyoruz. Dolu değilse gidiyor. <strong>Yatay ve dikey hareket ayrı ayrı</strong> sınanıyor; yoksa duvara yaslanıp zıplayan oyuncu havada yapışır kalırdı.</p>
+<div class="alan genis" id="eksen"><h3>Eksenleri ayırmanın farkı</h3></div>
+<pre><code>// Oyuncunun güncellemesinin özü
+let x = konum.x + hiz.x * sure;
+if (!degiyorMu(bolum, { x, y: konum.y, boy }, "duvar")) konum.x = x;
+
+hiz.y += YERCEKIMI * sure;
+let y = konum.y + hiz.y * sure;
+if (!degiyorMu(bolum, { x: konum.x, y, boy }, "duvar")) konum.y = y;
+else if (tuslar.yukari &amp;&amp; hiz.y > 0) hiz.y = -ZIPLAMA;  // yere basıyorken
+else hiz.y = 0;</code></pre>
+
+<h2 id="kare">Kare döngüsü</h2>
+<p><code>requestAnimationFrame</code> her karede geçen süreyi hesaplamamızı sağlar. Kullanıcı başka sekmeye gidip dönerse “geçen süre” yirmi saniye olabilir ve oyuncu duvarların içinden geçer. Bu yüzden süreye bir üst sınır koyuyoruz.</p>
+<pre><code>function kareler(is) {
+  let onceki = null;
+  function kare(simdi) {
+    if (onceki !== null) {
+      const sure = Math.min(simdi - onceki, 100) / 1000;  // saniye, en çok 0,1
+      if (is(sure) === false) return;
+    }
+    onceki = simdi;
+    requestAnimationFrame(kare);
+  }
+  requestAnimationFrame(kare);
+}</code></pre>
+<p>Tuşlarda olaylar değil <em>durum</em> işimize yarar: “sağ ok şu an basılı mı?” <code>keydown</code> bir nesneye <code>true</code>, <code>keyup</code> <code>false</code> yazar; oyun döngüsü o nesneye bakar. Çizim de ayrı bir işlevdir: durumu alır, tuvale boyar, oyun kurallarından habersizdir. İstersen aynı oyunu HTML öğeleriyle de çizebilirsin.</p>
+<details><summary>Oyunun tam kodu nerede?</summary><p>Bu sayfadaki oyunun kaynağı <code>js/konu/oyun.js</code> dosyasında. Yaklaşık 200 satır, yorumlu. Bir kopyasını alıp yeni bir aktör ekle: mesela dokununca oyuncuyu fırlatan bir yay.</p></details>
+</main>
+</body>
+</html>

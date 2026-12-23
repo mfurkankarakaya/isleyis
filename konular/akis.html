@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program akışı | İşleyiş</title>
+<meta name="description" content="Değişkenler, koşullar ve döngüler. Denetim satırdan satıra nasıl gezer?">
+<meta name="theme-color" content="#182221">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23182221'/%3E%3Cpath d='M9 5H5.5v22h3.5M23 5h3.5v22h-3.5' fill='none' stroke='%23ebe8dc' stroke-width='2.5'/%3E%3Cpath d='M11 9h10v3H11zM11 20h10v3H11z' fill='%23b9c4bc'/%3E%3Cpath d='M11 14.5h10v3H11z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/isleyis.css">
+<script defer src="../js/harita.js"></script>
+<script defer src="../js/kabuk.js"></script>
+<script defer src="../js/dil.js"></script>
+<script defer src="../js/yorumla.js"></script>
+<script defer src="../js/calistir.js"></script>
+<script defer src="../js/bilesen.js"></script>
+<script defer src="../js/konu/akis.js"></script>
+</head>
+<body data-konu="akis" data-kok="../">
+<noscript><p>Bu site JavaScript'i JavaScript ile anlatıyor. Örneklerin çalışması için tarayıcında JavaScript'i açman gerekiyor.</p></noscript>
+<main>
+<h1>Program akışı</h1>
+<p class="giris">Bir program yukarıdan aşağıya okunan bir hikâyedir. Bu sayfada hikâyenin hafızasını (değişkenler), yol ayrımlarını (koşullar) ve başa sarmalarını (döngüler) kuracağız.</p>
+
+<h2 id="ifade-deyim">İfade ve deyim</h2>
+<p>Bir değer üreten kod parçasına <strong>ifade</strong> denir: <code>3 * 4</code>, <code>"a"</code>, <code>Math.max(2, 9)</code>. İfadeler iç içe geçer. <strong>Deyim</strong> ise başlı başına bir iş yapan tam cümledir ve çoğunlukla <code>;</code> ile biter. Program, deyimlerin sıralı listesidir.</p>
+
+<h2 id="degiskenler">Değişkenler</h2>
+<p><code>let</code> bir ad oluşturur ve onu bir değere bağlar. Değişkeni değerin durduğu bir kutu değil, değere takılı bir <em>etiket</em> gibi düşün. Etiketi söküp başka değere takabilirsin; eski değer bundan etkilenmez.</p>
+<div class="adimlayici" data-ad="Etiketler yer değiştiriyor"><div class="aciklama">İki değişkenin değerini takas eden klasik yöntem. Üçüncü ada neden ihtiyaç var?</div><script type="text/plain">
+let sol = "çay";
+let sag = "kahve";
+
+let gecici = sol;
+sol = sag;
+sag = gecici;
+
+console.log(sol, sag);
+</script></div>
+<p>Değeri değişmeyecek adlar için <code>const</code> kullan. Okuyana “bunu takip etmene gerek yok” demiş olursun. Kural olarak önce <code>const</code> yaz, değişmesi gerekirse <code>let</code>'e çevir. Eski kodlarda <code>var</code> görürsün; blok sınırlarını tanımadığı için yeni kodda yeri kalmadı.</p>
+<p>Adlarda harf, rakam, <code>$</code> ve <code>_</code> kullanılır; rakamla başlayamaz. Yaygın biçim <code>toplamTutar</code> gibi deve yazımıdır. Türkçe harf de geçerlidir (<code>let ölçü = 4</code>), yine de ekipler çoğunlukla <code>olcu</code> yazmayı seçer.</p>
+
+<h2 id="kosul">Yol ayrımı: if</h2>
+<p>Parantezin içindeki değer doğru sayılıyorsa ilk dal, değilse <code>else</code> dalı çalışır. İki dalın birden çalıştığı olmaz. Değeri değiştir, akan yolu izle.</p>
+<div class="alan genis" id="ayrim"><h3>Bilet gişesi</h3></div>
+<div class="tuzak"><h3>Sıra önemlidir</h3>
+<p>Zincir yukarıdan aşağı okunur ve ilk doğru koşulda durur. <code>yas &lt; 65</code> koşulunu en üste yazsaydın çocuklar da tam bilet öderdi. Dar aralıkları önce sor.</p></div>
+<p>Tek bir değerin birçok sabitle karşılaştırıldığı yerde <code>switch</code> daha okunur olabilir. Her <code>case</code>'in sonuna <code>break</code> koymayı unutursan denetim bir sonraki dala düşer ve onu da çalıştırır.</p>
+<div class="deney" data-ad="Düşen dal" data-adim><div class="aciklama">“Adım adım izle” ile denetimin nereden aşağı düştüğünü gör, sonra eksik satırı ekle.</div><script type="text/plain">
+let gun = "cuma";
+switch (gun) {
+  case "cumartesi":
+  case "pazar":
+    console.log("Dinlen");
+    break;
+  case "cuma":
+    console.log("Haftayı topla");
+  default:
+    console.log("Çalış");
+}
+</script></div>
+
+<h2 id="donguler">Döngüler</h2>
+<p><code>while</code> koşul doğru oldukça gövdeyi yineler. <code>do … while</code> önce çalışır, sonra sorar; gövde en az bir kez döner. Sayaçlı döngülerde üç iş hep aynıdır: başlat, sına, güncelle. <code>for</code> bu üçünü tek satıra toplar.</p>
+<div class="alan genis" id="istasyon"><h3>Döngü istasyonu</h3><p>Trenin sırasına dikkat et: güncelleme, gövdeden <em>sonra</em> gelir. Başlangıç durağına bir daha uğranmaz.</p></div>
+<p>Çıkış için başka bir kapı daha var: <code>break</code> döngüyü o anda bitirir. <code>continue</code> ise yalnızca o turu keser ve sıradakine geçer.</p>
+<div class="deney" data-ad="İlk uygun sayı" data-adim><script type="text/plain">
+// 20'den büyük, 7'ye bölünen ilk sayı
+let n = 20;
+while (true) {
+  n++;
+  if (n % 7 !== 0) continue;
+  break;
+}
+console.log(n);
+</script></div>
+<div class="tuzak"><h3>Bitmeyen döngü</h3>
+<p>Gövdede koşulu etkileyen bir şey yoksa döngü sonsuza dek döner. Gerçek bir sayfada sekme donar. Buradaki kutularda dene: üç saniye sonra durdurulur.</p>
+<pre><code>let i = 0;
+while (i &lt; 5) {
+  console.log(i);   // i++ unutulmuş
+}</code></pre></div>
+
+<h2 id="alistirma">Şimdi sen</h2>
+<div class="deney" data-ad="Merdiven" data-gorev><div class="aciklama">Yedi basamaklı bir merdiven çiz: ilk satırda bir <code>#</code>, son satırda yedi <code>#</code> olsun.</div>
+<script type="text/plain">
+let basamak = "#";
+console.log(basamak);
+</script>
+<script type="text/plain" data-dil="test">
+kontrol("Yedi satır yazıldı", ciktilar.length === 7);
+kontrol("Her satır bir öncekinden bir fazla", ciktilar.every((s, i) => s === "#".repeat(i + 1)));
+</script>
+<p class="ipucu">Metinlere de <code>+=</code> uygulanabilir. Döngü değişkeni sayı olmak zorunda değil: <code>for (let s = "#"; s.length &lt;= 7; …)</code></p>
+<script type="text/plain" data-dil="cozum">
+for (let basamak = "#"; basamak.length <= 7; basamak += "#") {
+  console.log(basamak);
+}
+</script></div>
+<div class="deney" data-ad="Alkış oyunu" data-gorev><div class="aciklama">1'den 30'a kadar say. 3'e bölünenlerde sayı yerine <code>Şak</code>, 5'e bölünenlerde <code>Tak</code>, ikisine de bölünenlerde <code>ŞakTak</code> yaz. Aşağıdaki deneme neredeyse doğru; 15'e bak.</div>
+<script type="text/plain">
+for (let n = 1; n <= 30; n++) {
+  if (n % 3 === 0) {
+    console.log("Şak");
+  } else if (n % 5 === 0) {
+    console.log("Tak");
+  } else if (n % 3 === 0 && n % 5 === 0) {
+    console.log("ŞakTak");
+  } else {
+    console.log(n);
+  }
+}
+</script>
+<script type="text/plain" data-dil="test">
+kontrol("30 satır var", ciktilar.length === 30);
+kontrol("9 → Şak, 10 → Tak", ciktilar[8] === "Şak" && ciktilar[9] === "Tak");
+kontrol("15 ve 30 → ŞakTak", ciktilar[14] === "ŞakTak" && ciktilar[29] === "ŞakTak");
+kontrol("Diğerleri sayının kendisi", ciktilar[0] === "1" && ciktilar[28] === "29");
+</script>
+<p class="ipucu">Zincir ilk doğru koşulda durur. En dar koşul en üstte olmalı.</p>
+<script type="text/plain" data-dil="cozum">
+for (let n = 1; n <= 30; n++) {
+  let soz = "";
+  if (n % 3 === 0) soz += "Şak";
+  if (n % 5 === 0) soz += "Tak";
+  console.log(soz || n);
+}
+</script></div>
+</main>
+</body>
+</html>

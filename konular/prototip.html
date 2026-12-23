@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nesnelerin iç yüzü | İşleyiş</title>
+<meta name="description" content="this, prototip zinciri, sınıflar ve yineleyiciler.">
+<meta name="theme-color" content="#182221">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23182221'/%3E%3Cpath d='M9 5H5.5v22h3.5M23 5h3.5v22h-3.5' fill='none' stroke='%23ebe8dc' stroke-width='2.5'/%3E%3Cpath d='M11 9h10v3H11zM11 20h10v3H11z' fill='%23b9c4bc'/%3E%3Cpath d='M11 14.5h10v3H11z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/isleyis.css">
+<script defer src="../js/harita.js"></script>
+<script defer src="../js/kabuk.js"></script>
+<script defer src="../js/dil.js"></script>
+<script defer src="../js/yorumla.js"></script>
+<script defer src="../js/calistir.js"></script>
+<script defer src="../js/bilesen.js"></script>
+<script defer src="../js/konu/prototip.js"></script>
+</head>
+<body data-konu="prototip" data-kok="../">
+<noscript><p>Bu site JavaScript'i JavaScript ile anlatıyor. Örneklerin çalışması için tarayıcında JavaScript'i açman gerekiyor.</p></noscript>
+<main>
+<h1>Nesnelerin iç yüzü</h1>
+<p class="giris">Büyük programda her nesne kendi işinden sorumlu olsun, dışarıya yalnızca birkaç metot göstersin istersin. JavaScript bunu alışılmadık bir düzenekle yapar: nesneler, bulamadıkları özelliği başka bir nesneye sorar.</p>
+
+<h2 id="this">this: kim çağırdı?</h2>
+<p>Metot, değeri fonksiyon olan özelliktir. <code>nesne.metot()</code> yazınca fonksiyonun içinde <code>this</code>, noktanın solundaki nesne olur. Yani <code>this</code> fonksiyonun yazıldığı yere değil, <em>çağrılış biçimine</em> bağlıdır.</p>
+<div class="deney" data-ad="Aynı fonksiyon, dört ayrı this" data-adim data-beklenen="hata"><script type="text/plain">
+"use strict";
+function tanit(selam) {
+  return `${selam}, ben ${this.ad}`;
+}
+let robot = { ad: "R2", tanit };
+let bitki = { ad: "Kaktüs", tanit };
+
+console.log(robot.tanit("Bip"));             // solundaki: robot
+console.log(bitki.tanit("Selam"));           // solundaki: bitki
+console.log(tanit.call({ ad: "Ödünç" }, "Hey")); // elle verildi
+
+let kopuk = robot.tanit;                     // bağ koptu
+console.log(kopuk("Bip"));
+</script></div>
+<p>Ok fonksiyonlarının kendi <code>this</code>'i yoktur, çevresindekini görürler. Metot içinde <code>liste.map(x => this.ad + x)</code> yazınca işler; <code>function (x) { … }</code> yazınca işlemez. Metotları düz fonksiyonla, içerideki küçük işleri okla yaz.</p>
+
+<h2 id="zincir">Prototip zinciri</h2>
+<p class="benzetme">Mahallede bir alet lazım oldu. Önce kendi çekmecene bakarsın. Yoksa annene, onda da yoksa dedene sorarsın. Dedende de yoksa o alet ailede yoktur.</p>
+<p>Her nesnenin arkasında bir <strong>prototip</strong> durur. Özellik nesnenin kendisinde yoksa prototipte, orada da yoksa prototipin prototipinde aranır. Zincirin ucu <code>null</code>'dur. Metotlar prototipte bir kez durur, bin nesne onları paylaşır.</p>
+<div class="alan genis" id="arama"><h3>Prototip zincirinde arama</h3><p>Bir özellik iste. Sonra <code>tekir</code>'e kendi <code>ses</code> metodunu ver ve aynı isteği yinele.</p></div>
+<p>Yazma zincire çıkmaz: <code>tekir.ses = …</code> her zaman nesnenin kendisine yazar ve prototipteki gölgede kalır. Öteki kediler etkilenmez.</p>
+
+<h2 id="sinif">class: aynı düzenek, temiz yazım</h2>
+<p><code>class</code>, kurucu fonksiyonla prototip nesnesini tek yerde yazmanı sağlar. <code>new Kedi("Tekir")</code> dört iş yapar: prototipi <code>Kedi.prototype</code> olan boş bir nesne oluşturur, <code>this</code>'i ona bağlar, <code>constructor</code>'ı çalıştırır, nesneyi geri verir.</p>
+<div class="adimlayici" data-ad="new neler yapıyor?"><script type="text/plain">
+class Hayvan {
+  constructor(ad) { this.ad = ad; }
+  ses() { return "..."; }
+  tanit() { return this.ad + ": " + this.ses(); }
+}
+class Kedi extends Hayvan {
+  constructor(ad, tuy) {
+    super(ad);
+    this.tuy = tuy;
+  }
+  ses() { return "miyav"; }
+}
+let tekir = new Kedi("Tekir", "kısa");
+console.log(tekir.tanit());
+</script></div>
+<p>Son satıra dikkat et. <code>tanit</code> üst sınıfta yazılmış ama <code>this.ses()</code> dediğinde aramaya yine <code>tekir</code>'den başlıyor. Bu yüzden alt sınıfın <code>ses</code>'i çalışıyor.</p>
+
+<h3>Kapıyı kapatmak: özel alanlar</h3>
+<p>Dışarıdan dokunulmaması gereken özellikler <code>#</code> ile başlar. Sınıfın dışında <code>hesap.#bakiye</code> yazmak daha kod çalışmadan hata verir. Okunacak ama değiştirilmeyecek bilgi için getter kullanılır; metot gibi yazılır, özellik gibi okunur.</p>
+<div class="deney" data-ad="Kumbara" data-gerek="ozel-alan"><script type="text/plain">
+class Kumbara {
+  #kurus = 0;                          // yalnızca bu sınıf görür
+  static liradan(lira) {               // sınıfın kendisinde durur
+    let k = new Kumbara();
+    k.at(lira);
+    return k;
+  }
+  at(lira) {
+    if (!(lira > 0)) throw new RangeError("Tutar artı olmalı");
+    this.#kurus += Math.round(lira * 100);
+  }
+  get lira() { return this.#kurus / 100; }
+}
+let k = Kumbara.liradan(12.5);
+k.at(0.1); k.at(0.2);
+console.log(k.lira);
+k.lira = 1000;        // setter yok: sessizce yok sayılır
+console.log(k.lira, Object.keys(k));
+</script></div>
+
+<h2 id="cok-bicim">Ortak arayüz</h2>
+<p>Bir kod parçası nesnenin sınıfıyla değil, <em>ne yapabildiğiyle</em> ilgilenirse yeni nesne türleriyle de çalışır. <code>String(x)</code> her nesneye <code>toString</code> sorar; kendi <code>toString</code>'ini yazan her nesne bu oyuna katılır. Buna çok biçimlilik denir.</p>
+<p>Dilin en güzel ortak arayüzü <strong>yineleyicidir</strong>. <code>for/of</code>, <code>...</code> ve yıkım, nesneden <code>Symbol.iterator</code> adlı metodu ister. O metot, <code>next()</code> çağrıldıkça <code>{ value, done }</code> veren bir nesne döndürür. <code>Symbol</code> burada başka hiçbir adla çakışmayan bir anahtar görevi görür.</p>
+<div class="deney" data-ad="Gezilebilen bir gam" data-adim><script type="text/plain">
+class Gam {
+  constructor(bas, sesler) {
+    this.bas = bas;
+    this.sesler = sesler;
+  }
+  [Symbol.iterator]() {
+    let i = 0, { bas, sesler } = this, n = sesler.length;
+    return {
+      next: () => i < n
+        ? { value: sesler[(bas + i++) % n], done: false }
+        : { value: undefined, done: true }
+    };
+  }
+}
+let gam = new Gam(4, ["do", "re", "mi", "fa", "sol", "la", "si"]);
+console.log([...gam].join(" "));
+let [birinci, ikinci] = gam;
+console.log(birinci, ikinci);
+</script></div>
+
+<h2 id="map">Sözlük için nesne değil Map</h2>
+<p>Düz nesneyi sözlük gibi kullanınca zincir ayağına dolanır: kimsenin eklemediği <code>toString</code> “varmış” gibi görünür. Anahtarların kullanıcıdan geliyorsa <code>Map</code> kullan. Anahtar olarak nesne de kabul eder, eklenme sırasını korur ve <code>size</code> bilgisini verir.</p>
+<div class="deney" data-ad="Davetsiz misafir"><script type="text/plain">
+let yaslar = { Ela: 12, Kaan: 13 };
+console.log("toString" in yaslar);            // eklemedik ama var!
+console.log(Object.keys(yaslar).includes("toString"));
+
+let harita = new Map([["Ela", 12], ["Kaan", 13]]);
+console.log(harita.has("toString"), harita.size);
+harita.set("Ela", harita.get("Ela") + 1);
+console.log(harita);
+</script></div>
+
+<h2 id="kalitim">Kalıtım ne zaman iyi fikir?</h2>
+<p><code>extends</code>, iki sınıfı birbirine sıkıca bağlar: üstteki değişince alttaki de etkilenir. “X, bir Y <em>midir</em>?” sorusuna rahatça evet diyebiliyorsan kullan. Yalnızca birkaç metodu paylaşmak istiyorsan nesneyi içinde taşımak (bileşim) daha esnektir: araba bir motor <em>değildir</em>, motoru <em>vardır</em>. <code>x instanceof Hayvan</code>, zincirde <code>Hayvan.prototype</code> geçiyor mu diye bakar.</p>
+
+<h2 id="alistirma">Şimdi sen</h2>
+<div class="deney" data-ad="Süre sınıfı" data-gorev><div class="aciklama"><code>Sure</code> sınıfını tamamla: dakika tutsun; <code>arti</code> yeni bir <code>Sure</code> döndürsün (eskisi değişmesin); <code>saat</code> getter'ı tam saati versin; metne dönüşünce <code>2 sa 05 dk</code> gibi görünsün.</div>
+<script type="text/plain">
+class Sure {
+  constructor(dakika) {
+    this.dakika = dakika;
+  }
+}
+
+let film = new Sure(125);
+console.log(String(film));
+</script>
+<script type="text/plain" data-dil="test">
+let a = new Sure(125), b = new Sure(50);
+kontrol("saat bir getter", a.saat === 2);
+kontrol("Metin karşılığı", String(a) === "2 sa 05 dk" && `${b}` === "0 sa 50 dk");
+kontrol("arti yeni nesne veriyor", (c => c instanceof Sure && c.dakika === 175 && c !== a)(a.arti(b)));
+kontrol("Eskiler değişmedi", a.dakika === 125 && b.dakika === 50);
+</script>
+<p class="ipucu">Dakikayı iki haneye tamamlamak için <code>padStart</code>. Metin karşılığı için metodun adı <code>toString</code> olmalı.</p>
+<script type="text/plain" data-dil="cozum">
+class Sure {
+  constructor(dakika) {
+    this.dakika = dakika;
+  }
+  get saat() { return Math.floor(this.dakika / 60); }
+  arti(diger) { return new Sure(this.dakika + diger.dakika); }
+  toString() {
+    return `${this.saat} sa ${String(this.dakika % 60).padStart(2, "0")} dk`;
+  }
+}
+console.log(String(new Sure(125)));
+</script></div>
+<aside class="bugun"><p>Map için sık yazılan “varsa al, yoksa ekle” kalıbı ES2026 ile dile girdi: <code>harita.getOrInsert("Ela", 0)</code>. Set'lerde de <code>union</code>, <code>intersection</code>, <code>difference</code> metotları var (ES2025). İkisi de okul tahtalarındaki eski tarayıcılarda bulunmaz.</p></aside>
+</main>
+</body>
+</html>

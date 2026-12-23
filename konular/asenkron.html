@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asenkron programlama | İşleyiş</title>
+<meta name="description" content="Beklerken durmamak: geri çağrı, promise, async/await.">
+<meta name="theme-color" content="#182221">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23182221'/%3E%3Cpath d='M9 5H5.5v22h3.5M23 5h3.5v22h-3.5' fill='none' stroke='%23ebe8dc' stroke-width='2.5'/%3E%3Cpath d='M11 9h10v3H11zM11 20h10v3H11z' fill='%23b9c4bc'/%3E%3Cpath d='M11 14.5h10v3H11z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/isleyis.css">
+<script defer src="../js/harita.js"></script>
+<script defer src="../js/kabuk.js"></script>
+<script defer src="../js/dil.js"></script>
+<script defer src="../js/yorumla.js"></script>
+<script defer src="../js/calistir.js"></script>
+<script defer src="../js/bilesen.js"></script>
+<script defer src="../js/konu/asenkron.js"></script>
+</head>
+<body data-konu="asenkron" data-kok="../">
+<noscript><p>Bu site JavaScript'i JavaScript ile anlatıyor. Örneklerin çalışması için tarayıcında JavaScript'i açman gerekiyor.</p></noscript>
+<main>
+<h1>Asenkron programlama</h1>
+<p class="giris">İşlemci için ağdan cevap beklemek, senin için mektup beklemek gibidir. Kapının önünde durmazsın, başka işine bakarsın. Asenkron kod, “mektup gelince şunu yap” demenin yoludur.</p>
+
+<div class="alan genis" id="cizelge"><h2>Bekleme sırası</h2><p>Üç siparişin süresini ayarla, iki yöntemi karşılaştır.</p></div>
+
+<h2 id="geri-cagri">Geri çağrı</h2>
+<p>En eski yol, bitince çalışacak fonksiyonu işi başlatana vermektir: <code>setTimeout(f, 500)</code>. Tek iş için güzeldir. İşler birbirine bağlanınca kod sağa doğru merdiven olur ve her basamakta hatayı ayrıca düşünmen gerekir.</p>
+<pre><code>siparisAl("çay", (hata, cay) => {
+  if (hata) return hataGoster(hata);
+  sekerSor(cay, (hata, seker) => {
+    if (hata) return hataGoster(hata);
+    servisEt(cay, seker, …);        // ve böyle sürer
+  });
+});</code></pre>
+
+<h2 id="promise">Promise: söz fişi</h2>
+<p class="benzetme">Kafede siparişini verince eline titreyen bir çağrı cihazı tutuştururlar. Kahven değildir ama kahvenin sözüdür. Masana oturur, sohbete dönersin.</p>
+<p>Promise, ileride gelecek bir değeri temsil eden nesnedir. Üç hâli var: <strong>bekliyor</strong>, <strong>yerine geldi</strong>, <strong>reddedildi</strong>. Bir kez sonuçlanınca bir daha değişmez. <code>then</code> sonucu kullanır ve <em>yeni bir promise</em> döndürür; zincir kurabilmen bundandır. <code>catch</code> kendinden önceki herhangi bir halkanın hatasını yakalar.</p>
+<div class="alan genis" id="zincir"><h3>Zincirde hata nereye gider?</h3><p>Hangi halkanın patlayacağını seç, hangi halkaların atlandığını izle.</p></div>
+
+<h2 id="async">async / await</h2>
+<p><code>async</code> fonksiyonun içinde <code>await</code>, promise sonuçlanana kadar <em>yalnızca o fonksiyonu</em> duraklatır. Sayfanın geri kalanı çalışmaya devam eder. Kod yukarıdan aşağıya okunur; hata için de bildiğin <code>try/catch</code> yeter. <code>async</code> fonksiyon her zaman bir promise döndürür.</p>
+<div class="deney" data-ad="Aynı iş, düz yazı gibi"><script type="text/plain">
+const bekle = ms => new Promise(coz => setTimeout(coz, ms));
+
+async function hazirla(urun, ms) {
+  await bekle(ms);
+  if (urun === "salep") throw new Error("Salep kalmamış");
+  return urun + " hazır";
+}
+
+async function garson() {
+  try {
+    console.log(await hazirla("çay", 300));
+    console.log(await hazirla("salep", 200));
+    console.log("buraya gelinmez");
+  } catch (e) {
+    console.log("Özür dileriz:", e.message);
+  }
+}
+garson().then(() => console.log("Garson döndü"));
+console.log("Bu satır beklemedi");
+</script></div>
+
+<h2 id="birlikte">Art arda mı, birlikte mi?</h2>
+<p>Döngü içinde <code>await</code>, işleri sıraya dizer: biri bitmeden öteki başlamaz. İşler birbirinden bağımsızsa hepsini başlat, sonra birlikte bekle. <code>Promise.all</code> tümü bitince sonuçları sırasıyla verir; biri bile reddedilirse hemen reddeder. Kısmi sonuç da işine yarıyorsa <code>Promise.allSettled</code>, ilk biten yetiyorsa <code>Promise.race</code> kullan.</p>
+<div class="deney" data-ad="Süre tut"><script type="text/plain">
+const bekle = (ms, deger) => new Promise(coz => setTimeout(() => coz(deger), ms));
+const sureler = [300, 200, 400];
+
+let t = Date.now(), sonuc = [];
+for (let ms of sureler) sonuc.push(await bekle(ms, ms));
+console.log("Art arda:", Math.round((Date.now() - t) / 100) / 10, "sn", sonuc);
+
+t = Date.now();
+sonuc = await Promise.all(sureler.map(ms => bekle(ms, ms)));
+console.log("Birlikte:", Math.round((Date.now() - t) / 100) / 10, "sn", sonuc);
+</script></div>
+
+<div class="tuzak"><h3>await bir boşluk açar</h3>
+<p><code>await</code> sırasında başka kod çalışabilir ve ortak değişkenleri değiştirebilir. <code>toplam = toplam + await oku()</code> ifadesi, <code>toplam</code>'ı bekleme başlamadan okur; döndüğünde elindeki eskimiş değerin üstüne ekler. Aşağıdaki görev tam olarak bu.</p></div>
+<div class="deney" data-ad="Kaybolan oylar" data-gorev><div class="aciklama">Dört sandık aynı anda sayılıyor. Toplam 100 olmalı ama her çalıştırmada eksik. Sayımı yavaşlatmadan (art arda yapmadan) onar.</div>
+<script type="text/plain">
+const bekle = ms => new Promise(coz => setTimeout(coz, ms));
+const sandik = async no => { await bekle(20 * (5 - no)); return no * 10; };
+
+async function say(numaralar) {
+  let toplam = 0;
+  await Promise.all(numaralar.map(async no => {
+    toplam = toplam + await sandik(no);
+  }));
+  return toplam;
+}
+console.log(await say([1, 2, 3, 4]));
+</script>
+<script type="text/plain" data-dil="test">
+let t0 = Date.now(), s = await say([1, 2, 3, 4]), gecen = Date.now() - t0;
+kontrol("Toplam 100", s === 100);
+kontrol("Sandıklar birlikte sayılıyor", gecen < 150);
+</script>
+<p class="ipucu">Değerleri önce topla, toplamayı sonra yap. <code>Promise.all</code> sana bütün sonuçları bir dizi olarak veriyor.</p>
+<script type="text/plain" data-dil="cozum">
+const bekle = ms => new Promise(coz => setTimeout(coz, ms));
+const sandik = async no => { await bekle(20 * (5 - no)); return no * 10; };
+
+async function say(numaralar) {
+  const oylar = await Promise.all(numaralar.map(sandik));
+  return oylar.reduce((a, b) => a + b, 0);
+}
+</script></div>
+
+<h2 id="dayanikli">Güvenilmez dünyaya karşı</h2>
+<p>Ağ bazen cevap bile vermez. İki kalıp çok işine yarar: belli sürede cevap gelmezse vazgeçmek ve birkaç kez yeniden denemek. İkisi de promise'in “bir kez sonuçlanır” kuralına yaslanır: zaman aşımı önce reddederse geç gelen cevap yok sayılır.</p>
+<div class="deney" data-ad="Yeniden dene" data-gorev><div class="aciklama"><code>yenidenDene(is, kez)</code> yaz: <code>is()</code> başarırsa sonucunu ver, reddedilirse en çok <code>kez</code> kere dene. Hepsi başarısızsa son hatayı fırlat.</div>
+<script type="text/plain">
+async function yenidenDene(is, kez) {
+  return is();
+}
+
+let deneme = 0;
+async function huysuzSunucu() {
+  if (++deneme < 3) throw new Error("Meşgul (" + deneme + ")");
+  return "Tamam, " + deneme + ". denemede";
+}
+console.log(await yenidenDene(huysuzSunucu, 5).catch(e => "Olmadı: " + e.message));
+</script>
+<script type="text/plain" data-dil="test">
+let n = 0;
+const f = basari => async () => { n++; if (n < basari) throw new Error("h" + n); return n; };
+n = 0; kontrol("Üçüncüde başarıyor", await yenidenDene(f(3), 5).catch(() => 0) === 3);
+n = 0; await yenidenDene(f(1), 5); kontrol("Başarınca fazladan denemiyor", n === 1);
+n = 0; let h = await yenidenDene(f(99), 4).catch(e => e.message); kontrol("4 denemeden sonra son hatayı veriyor", n === 4 && h === "h4");
+</script>
+<p class="ipucu"><code>return await is()</code> yazmalısın. <code>await</code> olmadan döndürülen promise'in hatası <code>try</code>'ın dışında kalır.</p>
+<script type="text/plain" data-dil="cozum">
+async function yenidenDene(is, kez) {
+  for (let i = 1; ; i++) {
+    try {
+      return await is();
+    } catch (e) {
+      if (i >= kez) throw e;
+    }
+  }
+}
+</script></div>
+<aside class="bugun"><p>Başlamış bir işi iptal etmek için <code>AbortController</code> kullanılır; <code>fetch(adres, { signal: AbortSignal.timeout(5000) })</code> beş saniyede vazgeçer. ES2024 ile gelen <code>Promise.withResolvers()</code>, promise'i ve onu sonuçlandıran fonksiyonları ayrı ayrı elde etmeni sağlar.</p></aside>
+</main>
+</body>
+</html>

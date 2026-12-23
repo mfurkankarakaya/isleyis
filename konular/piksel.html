@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proje: Piksel editörü | İşleyiş</title>
+<meta name="description" content="Tek yönlü durum akışıyla kurulan gerçek bir uygulama.">
+<meta name="theme-color" content="#182221">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23182221'/%3E%3Cpath d='M9 5H5.5v22h3.5M23 5h3.5v22h-3.5' fill='none' stroke='%23ebe8dc' stroke-width='2.5'/%3E%3Cpath d='M11 9h10v3H11zM11 20h10v3H11z' fill='%23b9c4bc'/%3E%3Cpath d='M11 14.5h10v3H11z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/isleyis.css">
+<script defer src="../js/harita.js"></script>
+<script defer src="../js/kabuk.js"></script>
+<script defer src="../js/dil.js"></script>
+<script defer src="../js/yorumla.js"></script>
+<script defer src="../js/calistir.js"></script>
+<script defer src="../js/bilesen.js"></script>
+<script defer src="../js/konu/piksel.js"></script>
+</head>
+<body data-konu="piksel" data-kok="../">
+<noscript><p>Bu site JavaScript'i JavaScript ile anlatıyor. Örneklerin çalışması için tarayıcında JavaScript'i açman gerekiyor.</p></noscript>
+<main>
+<h1>Proje: Piksel editörü</h1>
+<p class="giris">Buraya kadarki her şey tek uygulamada buluşuyor: durum, olaylar, tuval, dosya okuma ve yazma. Önce çiz, sonra bir uygulamanın büyürken nasıl dağılmadan kaldığını incele.</p>
+
+<div class="alan genis" id="editor"><h2>Editör</h2></div>
+
+<h2 id="akis">Tek yönlü trafik</h2>
+<p>Küçük arayüzlerde her parça ötekine doğrudan dokunur: renk değişince önizlemeyi güncelle, resim yüklenince kaydet düğmesini aç, geri alınca ikisini de… Parça sayısı artınca bağlar patlar. Çaresi trafiği tek yöne çevirmek:</p>
+<ol><li>Uygulamanın bütün bilgisi tek bir <strong>durum</strong> nesnesinde.</li>
+<li>Kimse durumu elle değiştirmez. Bir <strong>eylem</strong> gönderir: “şu pikseller boyansın”.</li>
+<li>Tek bir fonksiyon eski durumla eylemi alıp yeni durumu üretir.</li>
+<li>Bütün parçalara yeni durum verilir, her biri kendini ona uydurur.</li></ol>
+<p>Editördeki “Son eylem” satırı bu trafiği gösteriyor. Çizerken göz ucuyla ona bak.</p>
+<pre><code>function guncelle(durum, eylem) {
+  if (eylem.geriAl) {
+    if (!durum.gecmis.length) return durum;
+    const [resim, ...gecmis] = durum.gecmis;
+    return { ...durum, resim, gecmis, sonKayit: 0 };
+  }
+  if (eylem.resim &amp;&amp; durum.sonKayit &lt; Date.now() - 1000) {
+    return { ...durum, ...eylem,
+      gecmis: [durum.resim, ...durum.gecmis].slice(0, 100),
+      sonKayit: Date.now() };
+  }
+  return { ...durum, ...eylem };
+}</code></pre>
+<p>Geri alma için ayrı bir düzenek yok. Resim hiç yerinde değiştirilmediği için eski resimler sağlam duruyor; onları bir listede tutmak yetiyor. Bir saniyeden sık değişiklikler tek adım sayılıyor, yoksa bir fırça darbesini geri almak için otuz kez basman gerekirdi.</p>
+
+<h2 id="resim">Değişmeyen resim</h2>
+<p>Resim; en, boy ve renklerden oluşan düz bir dizi. <code>(x, y)</code> noktası <code>x + y * en</code> sırasında durur. Boyama, eskisine dokunmadan yeni bir resim verir:</p>
+<div class="deney" data-ad="Boya ama bozma" data-adim><script type="text/plain">
+class Resim {
+  constructor(en, boy, pikseller) {
+    this.en = en;
+    this.boy = boy;
+    this.pikseller = pikseller;
+  }
+  static bos(en, boy, renk) {
+    return new Resim(en, boy, new Array(en * boy).fill(renk));
+  }
+  boya(noktalar) {
+    let kopya = this.pikseller.slice();
+    for (let { x, y, renk } of noktalar) kopya[x + y * this.en] = renk;
+    return new Resim(this.en, this.boy, kopya);
+  }
+}
+
+let eski = Resim.bos(3, 2, "·");
+let yeni = eski.boya([{ x: 1, y: 0, renk: "█" }, { x: 2, y: 1, renk: "█" }]);
+console.log(eski.pikseller.join(""));
+console.log(yeni.pikseller.join(""));
+</script></div>
+
+<h2 id="araclar">Araç dediğin bir fonksiyon</h2>
+<p>Her araç basılan noktayı, durumu ve eylem gönderme işlevini alır. Sürüklemeyi de umursuyorsa bir fonksiyon döndürür; parmak hareket ettikçe o çağrılır. Dikdörtgen aracı hep <em>baştaki</em> resmin üstüne çizer, böylece sürüklerken büyüyüp küçülebilir ve ara hâller iz bırakmaz.</p>
+<pre><code>function dikdortgen(bas, durum, gonder) {
+  function ciz(uc) {
+    const noktalar = [];
+    for (let y = Math.min(bas.y, uc.y); y &lt;= Math.max(bas.y, uc.y); y++)
+      for (let x = Math.min(bas.x, uc.x); x &lt;= Math.max(bas.x, uc.x); x++)
+        noktalar.push({ x, y, renk: durum.renk });
+    gonder({ resim: durum.resim.boya(noktalar) });   // durum: başlangıçtaki
+  }
+  ciz(bas);
+  return ciz;
+}</code></pre>
+<p>Kova aracı, kurye robotundan tanıdık: komşulara dalga gibi yayılıyor. Yalnız bu kez aradığı bir hedef değil, aynı renkteki bütün komşular.</p>
+<div class="alan genis" id="kova"><h3>Kovanın yayılışı</h3></div>
+
+<h2 id="cizgi">Boşluksuz çizgi</h2>
+<p>Fırçayı hızlı sürüklersen tarayıcı her pikselde olay göndermez; noktalar aralıklı kalır. İki nokta arasını doldurmak gerekir. Eğimi dik olan çizgide y'ye, yatık olanda x'e göre ilerlersen delik kalmaz.</p>
+<div class="deney" data-ad="İki noktayı birleştir" data-gorev><div class="aciklama"><code>cizgi(a, b)</code>, iki uç dâhil aradaki bütün noktaları <code>{x, y}</code> olarak versin. Komşu noktalar birbirinden en çok bir adım (çapraz da olur) uzak olmalı.</div>
+<script type="text/plain">
+function cizgi(a, b) {
+  return [a, b];
+}
+let sonuc = cizgi({ x: 0, y: 0 }, { x: 6, y: 3 });
+for (let y = 0; y < 4; y++) {
+  let satir = "";
+  for (let x = 0; x < 7; x++) satir += sonuc.some(n => n.x === x && n.y === y) ? "█" : "·";
+  console.log(satir);
+}
+</script>
+<script type="text/plain" data-dil="test">
+function sina(ad, a, b, kac) {
+  const n = cizgi(a, b), bitisik = n.every((p, i) => !i || (Math.max(Math.abs(p.x - n[i - 1].x), Math.abs(p.y - n[i - 1].y)) === 1));
+  const uc = n.length && n[0].x === a.x && n[0].y === a.y && n[n.length - 1].x === b.x && n[n.length - 1].y === b.y;
+  kontrol(ad, uc && bitisik && n.length === kac && n.every(p => Number.isInteger(p.x) && Number.isInteger(p.y)));
+}
+sina("Yatık çizgi", { x: 0, y: 0 }, { x: 6, y: 3 }, 7);
+sina("Dik ve ters yönde", { x: 4, y: 9 }, { x: 2, y: 1 }, 9);
+sina("Tek nokta", { x: 3, y: 3 }, { x: 3, y: 3 }, 1);
+sina("Düz yatay, sağdan sola", { x: 5, y: 2 }, { x: 0, y: 2 }, 6);
+</script>
+<p class="ipucu">Adım sayısı = büyük olan fark: <code>Math.max(|dx|, |dy|)</code>. i. nokta, yolun <code>i / adim</code> kadarındadır; konumu yuvarla. Adım 0 olabilir, bölmeden önce düşün.</p>
+<script type="text/plain" data-dil="cozum">
+function cizgi(a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const adim = Math.max(Math.abs(dx), Math.abs(dy));
+  const noktalar = [];
+  for (let i = 0; i <= adim; i++) {
+    const oran = adim ? i / adim : 0;
+    noktalar.push({ x: Math.round(a.x + dx * oran), y: Math.round(a.y + dy * oran) });
+  }
+  return noktalar;
+}
+</script></div>
+
+<h2 id="dosya">Kaydet ve aç</h2>
+<p>Kaydederken resim görünmez bir tuvale piksel başına bir nokta olarak çizilir, <code>toDataURL()</code> onu PNG metnine çevirir, <code>download</code> öznitelikli bir bağlantıya tıklanmış gibi yapılır. Açarken tersi: dosya bir <code>&lt;img></code>'e yüklenir, tuvale çizilir, <code>getImageData</code> renkleri dizi olarak verir. Dizide her piksel dört sayıdır: kırmızı, yeşil, mavi, saydamlık.</p>
+<aside class="bugun"><p>Bu “durum → arayüz” düşüncesi bugün yaygın çatıların (React, Vue, Svelte) da özüdür. Onlar üstüne şunu ekler: arayüzün tamamını yeniden tarif edersin, çatı yalnızca değişen yerleri günceller. Bu sayfayı anladıysan o çatıların neden öyle çalıştığını da anlamış oldun.</p></aside>
+</main>
+</body>
+</html>

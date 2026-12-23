@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canvas ile çizim | İşleyiş</title>
+<meta name="description" content="Yollar, eğriler, dönüşümler ve fraktal ağaçlar.">
+<meta name="theme-color" content="#182221">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23182221'/%3E%3Cpath d='M9 5H5.5v22h3.5M23 5h3.5v22h-3.5' fill='none' stroke='%23ebe8dc' stroke-width='2.5'/%3E%3Cpath d='M11 9h10v3H11zM11 20h10v3H11z' fill='%23b9c4bc'/%3E%3Cpath d='M11 14.5h10v3H11z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/isleyis.css">
+<script defer src="../js/harita.js"></script>
+<script defer src="../js/kabuk.js"></script>
+<script defer src="../js/dil.js"></script>
+<script defer src="../js/yorumla.js"></script>
+<script defer src="../js/calistir.js"></script>
+<script defer src="../js/bilesen.js"></script>
+<script defer src="../js/konu/canvas.js"></script>
+</head>
+<body data-konu="canvas" data-kok="../">
+<noscript><p>Bu site JavaScript'i JavaScript ile anlatıyor. Örneklerin çalışması için tarayıcında JavaScript'i açman gerekiyor.</p></noscript>
+<main>
+<h1>Canvas ile çizim</h1>
+<p class="giris">Canvas boş bir tuvaldir. Sen “şuraya bir çizgi” dersin, tarayıcı boyar ve unutur. Ne çizdiğini hatırlamak senin işindir. Bu unutkanlık onu hızlı yapar.</p>
+
+<h2 id="temel">Fırçayı ele almak</h2>
+<p>Çizim komutları tuvalin kendisinde değil, <strong>bağlam</strong> nesnesindedir. Sol üst köşe (0, 0) noktasıdır; x sağa, y <em>aşağı</em> büyür. Bir şekli ya içini doldurarak (<code>fill</code>) ya kenarını çizerek (<code>stroke</code>) boyarsın. Renk ve kalınlık bağlamda durur ve sen değiştirene kadar geçerlidir.</p>
+<div class="deney" data-tur="sayfa" data-ad="İlk çizgiler"><script type="text/plain" data-dil="html">
+<canvas width="560" height="200"></canvas>
+</script><script type="text/plain" data-dil="js">
+const c = document.querySelector("canvas").getContext("2d");
+
+c.fillStyle = "#a6c8f7";
+c.fillRect(20, 30, 120, 80);
+
+c.strokeStyle = "#ffb07a";
+c.lineWidth = 6;
+c.strokeRect(60, 60, 120, 80);
+
+c.beginPath();              // yol: çizgilerin listesi
+c.moveTo(260, 150);
+c.lineTo(320, 40);
+c.lineTo(380, 150);
+c.closePath();
+c.fillStyle = "#b8dc92";
+c.fill();
+
+c.beginPath();
+c.arc(470, 95, 50, 0, 1.5 * Math.PI);   // merkez, yarıçap, açılar
+c.stroke();
+
+c.fillStyle = "#ebe8dc";
+c.font = "18px sans-serif";
+c.fillText("fillRect, stroke, fill, arc", 20, 185);
+</script></div>
+<p><strong>Yol</strong>, bir değişkene koyduğun bir nesne değil, bağlamın içinde biriken adımlardır. Yeni şekle başlarken <code>beginPath</code> demezsen eski çizgiler de yeniden boyanır.</p>
+
+<h2 id="egri">Eğriler ve tutamaçlar</h2>
+<p>Bézier eğrisinde uçların yanında iki de denetim noktası var. Eğri onlardan geçmez; onlara doğru <em>çekilir</em>. Noktaları sürükle, kodun değişmesini izle.</p>
+<div class="alan genis" id="bez"><h3>Eğriyi çek</h3></div>
+
+<h2 id="donusum">Kâğıdı oynatmak</h2>
+<p class="benzetme">Şekli döndürmek yerine altındaki kâğıdı döndürürsün. Kalem hep aynı hareketi yapar.</p>
+<p><code>translate</code>, <code>rotate</code> ve <code>scale</code> şekli değil koordinat sistemini değiştirir. Üst üste binerler ve sıraları önemlidir: önce kaydırıp sonra döndürmekle, önce döndürüp sonra kaydırmak aynı yere varmaz.</p>
+<div class="alan genis" id="don"><h3>Dönüşüm sırası</h3></div>
+<p>Dönüşümler kalıcıdır, sonraki her çizimi etkiler. <code>save()</code> o anki durumu bir yığına koyar, <code>restore()</code> geri alır. Özyinelemeyle birleşince sonuç güzel olur: bir dal çiz, ucuna taşın, sağa ve sola dönüp aynı şeyi yine yap.</p>
+<div class="alan genis" id="agac"><h3>Fraktal ağaç</h3></div>
+
+<h2 id="canlandir">Sil, yeniden çiz</h2>
+<p>Tuvalde bir şeyi “taşıyamazsın”, çünkü tuval neyi nereye çizdiğini bilmez. Hareket için her karede temizler (<code>clearRect</code>) ve baştan çizersin. Aşağıdaki topta yerçekimi var ama her sekişte biraz enerji kaybetsin istiyoruz.</p>
+<div class="deney" data-tur="sayfa" data-ad="Seken top"><div class="aciklama">Sekmede hızın bir bölümünü kaybettir: <code>vy = -vy</code> satırını <code>vy = -vy * 0.8</code> yap. Sonra <code>* sure</code>'yi silersen ne olur?</div><script type="text/plain" data-dil="html">
+<canvas width="560" height="220"></canvas>
+</script><script type="text/plain" data-dil="js">
+const c = document.querySelector("canvas").getContext("2d");
+let x = 60, y = 40, vx = 140, vy = 0, onceki = null;
+const R = 16, EN = 560, BOY = 220;
+
+function kare(simdi) {
+  const sure = onceki === null ? 0 : Math.min(simdi - onceki, 50) / 1000;
+  onceki = simdi;
+
+  vy += 600 * sure;
+  x += vx * sure;
+  y += vy * sure;
+  if (x < R || x > EN - R) { vx = -vx; x = Math.min(EN - R, Math.max(R, x)); }
+  if (y > BOY - R) { vy = -vy; y = BOY - R; }
+
+  c.clearRect(0, 0, EN, BOY);
+  c.fillStyle = "#ffb07a";
+  c.beginPath();
+  c.arc(x, y, R, 0, 7);
+  c.fill();
+  requestAnimationFrame(kare);
+}
+requestAnimationFrame(kare);
+</script></div>
+<p>Resim çizmek için <code>drawImage</code> var. Resim yüklenmeden çizersen hiçbir şey görünmez, önce <code>load</code> olayını bekle. Tek dosyada yan yana duruşlar içeren <strong>sprite</strong> sayfasından her karede bir parça kesip çizerek yürüyen karakter yapılır.</p>
+<div class="tuzak"><h3>Bulanık tuval</h3><p>Tuvalin iki boyu vardır: <code>width</code> özniteliği kaç piksel çizildiğini, CSS genişliği ekranda ne kadar yer kapladığını söyler. Yoğun ekranlarda ikisi aynıysa çizim bulanıklaşır. <code>tuval.width = genislik * devicePixelRatio</code> yapıp bağlamı aynı oranda <code>scale</code> et.</p></div>
+
+<h2 id="secim">Hangisiyle çizeyim?</h2>
+<div class="tablo-kap"><table><tr><th>Özellik</th><th>HTML</th><th>SVG</th><th>Canvas</th></tr>
+<tr><td>Neyi hatırlar</td><td>Öğeleri</td><td>Şekilleri</td><td>Yalnızca pikselleri</td></tr>
+<tr><td>Büyütünce</td><td>Net kalır</td><td>Net kalır</td><td>Bulanıklaşır</td></tr>
+<tr><td>Tıklanan şekli bulmak</td><td>Hazır</td><td>Hazır</td><td>Sen hesaplarsın</td></tr>
+<tr><td>Binlerce parça</td><td>Yavaşlar</td><td>Yavaşlar</td><td>Rahattır</td></tr>
+<tr><td>Ekran okuyucu</td><td>Anlar</td><td>Etiketlersen anlar</td><td>Ayrıca metin yazman gerekir</td></tr>
+<tr><td>İyi olduğu yer</td><td>Metin, form</td><td>Şema, simge, grafik</td><td>Oyun, efekt, piksel işleme</td></tr></table></div>
+<p>Bu sitedeki şemaların çoğu SVG, oyun ve piksel editörü canvas.</p>
+
+<h2 id="alistirma">Şimdi sen</h2>
+<div class="deney" data-tur="sayfa" data-gorev data-ad="Pasta dilimleri"><div class="aciklama"><code>dilimler(veri)</code> her dilim için <code>{ ad, bas, son }</code> açılarını (radyan) hesaplasın. İlk dilim saat 12 yönünden (<code>-Math.PI / 2</code>) başlasın, toplam tam tur olsun. Çizim hazır, hesabı bekliyor.</div>
+<script type="text/plain" data-dil="html">
+<canvas width="560" height="230"></canvas>
+</script><script type="text/plain" data-dil="js">
+const veri = [
+  { ad: "Prova", deger: 45 }, { ad: "Ders", deger: 30 },
+  { ad: "Yol", deger: 15 }, { ad: "Çay", deger: 10 }
+];
+
+function dilimler(veri) {
+  return veri.map(v => ({ ad: v.ad, bas: 0, son: 0 }));
+}
+
+const c = document.querySelector("canvas").getContext("2d");
+const renk = ["#f3d27a", "#a6c8f7", "#b8dc92", "#cfb9f2"];
+c.font = "16px sans-serif";
+dilimler(veri).forEach((d, i) => {
+  c.fillStyle = renk[i];
+  c.beginPath();
+  c.moveTo(280, 115);
+  c.arc(280, 115, 90, d.bas, d.son);
+  c.fill();
+  const orta = (d.bas + d.son) / 2;
+  c.textAlign = Math.cos(orta) < 0 ? "right" : "left";
+  c.fillText(d.ad, 280 + Math.cos(orta) * 104, 120 + Math.sin(orta) * 104);
+});
+</script><script type="text/plain" data-dil="test">
+const yakin = (a, b) => Math.abs(a - b) < 1e-9;
+const d = dilimler([{ ad: "a", deger: 1 }, { ad: "b", deger: 3 }]);
+kontrol("Saat 12'den başlıyor", yakin(d[0].bas, -Math.PI / 2));
+kontrol("Çeyrek dilim çeyrek tur", yakin(d[0].son - d[0].bas, Math.PI / 2));
+kontrol("Dilimler bitişik", yakin(d[0].son, d[1].bas));
+kontrol("Toplam tam tur", yakin(d[1].son - d[0].bas, 2 * Math.PI));
+</script>
+<p class="ipucu">Önce toplamı bul. Bir <code>aci</code> değişkeni tut; her dilim onu kendi payı kadar (<code>deger / toplam * 2 * Math.PI</code>) ilerletsin.</p>
+<script type="text/plain" data-dil="cozum">
+function dilimler(veri) {
+  const toplam = veri.reduce((t, v) => t + v.deger, 0);
+  let aci = -Math.PI / 2;
+  return veri.map(v => {
+    const bas = aci;
+    aci += v.deger / toplam * 2 * Math.PI;
+    return { ad: v.ad, bas, son: aci };
+  });
+}
+</script></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fonksiyonlar ve kapsam | İşleyiş</title>
+<meta name="description" content="Bir işi adlandırmak, içeriyi dışarıdan ayırmak, çağrı yığınını izlemek.">
+<meta name="theme-color" content="#182221">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23182221'/%3E%3Cpath d='M9 5H5.5v22h3.5M23 5h3.5v22h-3.5' fill='none' stroke='%23ebe8dc' stroke-width='2.5'/%3E%3Cpath d='M11 9h10v3H11zM11 20h10v3H11z' fill='%23b9c4bc'/%3E%3Cpath d='M11 14.5h10v3H11z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/isleyis.css">
+<script defer src="../js/harita.js"></script>
+<script defer src="../js/kabuk.js"></script>
+<script defer src="../js/dil.js"></script>
+<script defer src="../js/yorumla.js"></script>
+<script defer src="../js/calistir.js"></script>
+<script defer src="../js/bilesen.js"></script>
+<script defer src="../js/konu/fonksiyonlar.js"></script>
+</head>
+<body data-konu="fonksiyonlar" data-kok="../">
+<noscript><p>Bu site JavaScript'i JavaScript ile anlatıyor. Örneklerin çalışması için tarayıcında JavaScript'i açman gerekiyor.</p></noscript>
+<main>
+<h1>Fonksiyonlar ve kapsam</h1>
+<p class="giris">Fonksiyon, bir iş parçasını paketleyip ona ad vermektir. Paketin içi dışarıdan görünmez; dışarısı ise içeriden görünür. Bu tek yönlü camın adı kapsamdır.</p>
+
+<h2 id="tanim">Üç yazım, tek fikir</h2>
+<p>Bir fonksiyonun girişleri (<strong>parametreler</strong>) ve bir çıkışı (<code>return</code>) vardır. <code>return</code> çalıştığı anda fonksiyon biter. Hiç yoksa sonuç <code>undefined</code> olur.</p>
+<pre><code>function alan(en, boy) {          // bildirim
+  return en * boy;
+}
+const alan2 = function (en, boy) { // değer olarak fonksiyon
+  return en * boy;
+};
+const alan3 = (en, boy) => en * boy; // ok fonksiyonu</code></pre>
+<p>Bildirimle tanımlanan fonksiyon, blok çalışmaya başlamadan hazırlanır; bu yüzden tanım satırından önce de çağrılabilir. Öteki ikisi sıradan değişkendir, sıra onlara gelmeden kullanılamaz. Ok yazımı kısa işler için idealdir. Tek bir ifade yazarsan <code>return</code> bile gerekmez.</p>
+<div class="deney" data-ad="Hangisi çalışır?" data-beklenen="hata" data-adim><script type="text/plain">
+console.log(topla(2, 3));
+console.log(carp(2, 3));
+
+function topla(a, b) { return a + b; }
+const carp = (a, b) => a * b;
+</script></div>
+
+<h2 id="kapsam">Kapsam: ad nerede aranır?</h2>
+<p>Her fonksiyon ve her süslü ayraçlı blok, kendi adlarının yaşadığı bir oda açar. Bir ad kullanıldığında dil önce bulunduğu odaya bakar, yoksa bir dıştakine geçer. İlk bulduğunda durur. En dışta da yoksa hata verir.</p>
+<div class="alan genis" id="evler"><h3>Kapsam evleri</h3><p>En içteki odadasın. Bir ad seç, nerede bulunduğunu izle.</p></div>
+<p>Aynı ad iki odada birden varsa içteki, dıştakini <strong>gölgeler</strong>. Dıştaki değer yerinde durur, sadece buradan görünmez. Kapsam, kodun <em>yazıldığı</em> yere göre belirlenir; nereden çağrıldığının önemi yoktur.</p>
+<div class="tuzak"><h3>Unutulan let</h3>
+<p>Fonksiyon içinde <code>toplam = 0</code> yazıp <code>let</code> demeyi unutursan, gevşek kipte dil sana en dış kapsamda bir değişken açar. İki fonksiyon aynı adı böyle kullanırsa birbirinin değerini ezer. Dosyanın başına <code>"use strict"</code> koymak bunu hataya çevirir. Modüllerde ve sınıflarda katı kip zaten açıktır.</p></div>
+
+<h2 id="yigin">Çağrı yığını</h2>
+<p>Bir fonksiyon başka birini çağırınca kendi yerini not edip bekler. Bu notlar üst üste konur: en son çağrılan en üsttedir ve ilk o iner. Aşağıda <code>hesapla</code> beklerken <code>kdv</code> üstüne çıkacak.</p>
+<div class="adimlayici" data-ad="Kim kimi bekliyor?"><script type="text/plain">
+function kdv(tutar) {
+  return tutar * 0.2;
+}
+function hesapla(fiyat, adet) {
+  let ara = fiyat * adet;
+  let vergi = kdv(ara);
+  return ara + vergi;
+}
+let odenecek = hesapla(50, 4);
+console.log(odenecek);
+</script></div>
+<p>Yığının yeri sınırlıdır. İki fonksiyon birbirini sonsuza dek çağırırsa notlar taşar ve <code>Maximum call stack size exceeded</code> hatası gelir.</p>
+
+<h2 id="parametreler">Esnek parametreler</h2>
+<p>JavaScript argüman sayısını denetlemez. Eksik gelenler <code>undefined</code> olur, fazlası sessizce yok sayılır. Bu rahatlığın bedeli, yanlış çağrının hata vermemesidir. Varsayılan değer ve toplayıcı parametre (<code>...</code>) niyetini açıkça yazmanı sağlar.</p>
+<div class="deney" data-ad="Eksik, fazla ve tümü" data-adim><script type="text/plain">
+function davet(kisi, saat = "19.00", ...getirilecekler) {
+  let liste = getirilecekler.length ? getirilecekler.join(", ") : "hiçbir şey";
+  return `${kisi}, ${saat}'da bekliyoruz. Yanında: ${liste}.`;
+}
+console.log(davet("Elif"));
+console.log(davet("Can", "20.30", "kek", "gitar"));
+
+console.log(["10", "10", "10"].map(parseInt));
+</script></div>
+<p>Son satırdaki <code>[10, NaN, 2]</code> sonucunu açıkla: <code>map</code> her elemanla birlikte sırasını da yollar, <code>parseInt</code> ise ikinci argümanı sayı tabanı sanır. Fazla argüman bu kez yok sayılmadı.</p>
+
+<h2 id="saf">Yan etkili ve saf fonksiyonlar</h2>
+<p>Bazı fonksiyonlar bir <em>iş yapmak</em> için çağrılır (ekrana yazmak, kaydetmek), bazıları bir <em>değer üretmek</em> için. İkinci türden olup dışarıyı ne okuyan ne de değiştirene <strong>saf</strong> denir: aynı girişe hep aynı sonucu verir. Saf fonksiyonu sınamak kolaydır, çünkü ortam hazırlaman gerekmez. Hesabı saf, ekranı ayrı tutmaya çalış.</p>
+<h3>Ne zaman yeni fonksiyon?</h3>
+<p>Aynı kodu ikinci kez yazdığında ya da bir parçaya ad verince üstteki kod daha okunur olacaksa. İyi ad bulmakta zorlanıyorsan parça muhtemelen birden çok iş yapıyordur.</p>
+<div class="deney" data-ad="Etiket makinesi" data-gorev><div class="aciklama">Aynı iş üç kez yazılmış. <code>etiket(sayi, ad)</code> adında saf bir fonksiyon çıkar: sayıyı üç haneye tamamlayıp <code>"007 koli"</code> gibi bir metin döndürsün.</div>
+<script type="text/plain">
+let koli = String(7);
+while (koli.length < 3) koli = "0" + koli;
+console.log(koli + " koli");
+
+let palet = String(12);
+while (palet.length < 3) palet = "0" + palet;
+console.log(palet + " palet");
+</script>
+<script type="text/plain" data-dil="test">
+kontrol("etiket bir fonksiyon", typeof etiket === "function");
+kontrol('etiket(7, "koli") → "007 koli"', etiket(7, "koli") === "007 koli");
+kontrol('etiket(1234, "vida") kırpmıyor', etiket(1234, "vida") === "1234 vida");
+let once = ciktilar.length; etiket(1, "x");
+kontrol("Saf: kendisi ekrana yazmıyor", ciktilar.length === once);
+</script>
+<p class="ipucu">Metinlerin hazır bir metodu var: <code>"7".padStart(3, "0")</code>. Önce döngüyle yaz, sonra bununla kısalt.</p>
+<script type="text/plain" data-dil="cozum">
+function etiket(sayi, ad) {
+  return String(sayi).padStart(3, "0") + " " + ad;
+}
+console.log(etiket(7, "koli"));
+console.log(etiket(12, "palet"));
+</script></div>
+</main>
+</body>
+</html>

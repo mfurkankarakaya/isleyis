@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Değerler ve türler | İşleyiş</title>
+<meta name="description" content="Bitlerden sayıya, metinden doğruya. Tür dönüşümleri neden şaşırtır?">
+<meta name="theme-color" content="#182221">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23182221'/%3E%3Cpath d='M9 5H5.5v22h3.5M23 5h3.5v22h-3.5' fill='none' stroke='%23ebe8dc' stroke-width='2.5'/%3E%3Cpath d='M11 9h10v3H11zM11 20h10v3H11z' fill='%23b9c4bc'/%3E%3Cpath d='M11 14.5h10v3H11z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/isleyis.css">
+<script defer src="../js/harita.js"></script>
+<script defer src="../js/kabuk.js"></script>
+<script defer src="../js/dil.js"></script>
+<script defer src="../js/yorumla.js"></script>
+<script defer src="../js/calistir.js"></script>
+<script defer src="../js/bilesen.js"></script>
+<script defer src="../js/konu/degerler.js"></script>
+</head>
+<body data-konu="degerler" data-kok="../">
+<noscript><p>Bu site JavaScript'i JavaScript ile anlatıyor. Örneklerin çalışması için tarayıcında JavaScript'i açman gerekiyor.</p></noscript>
+<main>
+<h1>Değerler ve türler</h1>
+<p class="giris">Bilgisayarın belleği uzun bir anahtar dizisidir: her biri açık ya da kapalı. JavaScript bu anahtarları gruplar ve her gruba bir tür verir. Aynı anahtarlar, türüne göre sayı da olur harf de.</p>
+
+<div class="alan genis" id="bit"><h2>Sekiz anahtar, üç okuma</h2><p>Anahtarlara dokun. Her anahtarın altında ağırlığı yazıyor; açık olanların ağırlıkları toplanır.</p></div>
+
+<h2 id="sayilar">Sayılar</h2>
+<p>JavaScript'te tam sayı ve ondalık sayı ayrı türler değildir. Hepsi <code>number</code> türündedir ve her biri 64 bit yer kaplar. Bu alan tam sayılarda yaklaşık 9 katrilyona kadar hatasızdır: tam sınır <code>Number.MAX_SAFE_INTEGER</code>, yani 9007199254740991.</p>
+<p>Ondalıklarda ise durum farklı. Onluk düzende 1/3'ü sonlu basamakla yazamadığın gibi, ikilik düzende de 0,1 tam yazılamaz. Bellekte ona çok yakın bir sayı durur.</p>
+<div class="deney" data-ad="Ondalıkların küçük sürprizi"><script type="text/plain">
+console.log(0.1 + 0.2);
+console.log(0.1 + 0.2 === 0.3);
+
+// Parayı kuruşla tutmak sorunu kökünden çözer:
+let kurus = 10 + 20;
+console.log(kurus / 100, "lira");
+
+// Karşılaştırırken küçük bir pay bırak:
+let fark = Math.abs(0.1 + 0.2 - 0.3);
+console.log(fark < Number.EPSILON);
+</script></div>
+<p>İşleçlerin önceliği okuldaki gibidir: önce <code>*</code> <code>/</code> <code>%</code>, sonra <code>+</code> <code>-</code>. <code>%</code> kalanı verir: <code>17 % 5</code> sonucu 2'dir. “Üçe bölünüyor mu?” sorusunun kodcası <code>n % 3 === 0</code> olur.</p>
+<p>Üç de olağan dışı sayı var: <code>Infinity</code>, <code>-Infinity</code> ve “sayı değil” anlamındaki <code>NaN</code>. NaN, anlamsız bir işlemin sonucudur ve kendisine bile eşit değildir. Bu yüzden <code>x === NaN</code> hep yanlıştır; <code>Number.isNaN(x)</code> kullan.</p>
+
+<h2 id="metinler">Metinler</h2>
+<p>Metin üç işaretten biriyle sarılır: <code>"çift"</code>, <code>'tek'</code> ya da <code>`ters`</code>. İlk ikisi arasında fark yoktur. Ters tırnaklı olanın adı şablon metindir: birden çok satıra yayılabilir ve içine <code>${ }</code> ile hesap gömülebilir.</p>
+<p>Her karakterin Unicode'da bir numarası var. JavaScript metinleri 16 bitlik parçalar hâlinde saklar. Harflerin çoğu tek parçaya sığar, emojiler ise iki ya da daha çok parça ister. <code>length</code> karakterleri değil parçaları sayar.</p>
+<div class="alan genis" id="metin"><h3>Metnin röntgeni</h3><p><label for="metin-giris">Bir şey yaz; harflerin altındaki numaraları izle.</label></p></div>
+<div class="tuzak"><h3>Türkçede i harfi</h3>
+<p><code>"ışık".toUpperCase()</code> doğru çalışır, ama <code>"izmir".toUpperCase()</code> sonucu <code>"IZMIR"</code> olur. Dilin kuralını bilmesi için yerel ayarı söylemen gerekir: <code>"izmir".toLocaleUpperCase("tr")</code> sonucu <code>"İZMİR"</code>. Sıralamada da aynı şey geçerli: <code>["çam", "dal", "cam"].sort()</code> ç'yi en sona atar. <code>a.localeCompare(b, "tr")</code> ile sıralarsan alfabe yerine oturur.</p></div>
+
+<h2 id="mantik">Doğru, yanlış ve boş</h2>
+<p>Karşılaştırmalar <code>true</code> ya da <code>false</code> üretir. Bunları <code>&amp;&amp;</code> (ve), <code>||</code> (veya), <code>!</code> (değil) ile birleştirirsin. Üç parçalı <code>koşul ? a : b</code> ise koşula göre iki değerden birini seçer.</p>
+<p>“Bir şey yok” demenin iki yolu var. <code>undefined</code> çoğunlukla dilin kendisinden gelir: değer verilmemiş değişken, olmayan özellik. <code>null</code> ise senin bilerek koyduğun boşluktur.</p>
+
+<h2 id="donusum">Tür dönüşümü</h2>
+<p class="benzetme">JavaScript aşırı kibar bir garsondur. Yanlış sipariş versen de “olmaz” demez, elindeki en yakın şeyi getirir.</p>
+<p>Bir işleç beklemediği türle karşılaşınca dil hata vermek yerine değeri sessizce çevirir. Kuralları bilmezsen sonuç keyfî görünür. Makineye iki değer ve bir işleç ver, hangi kuralın devreye girdiğini izle.</p>
+<div class="alan genis" id="makine"><h3>Dönüşüm makinesi</h3></div>
+<p>Kuralı ezberlemek yerine iki alışkanlık edin: eşitlikte <code>===</code> kullan ve dönüşümü kendin yap (<code>Number(x)</code>, <code>String(x)</code>, <code>Boolean(x)</code>). <code>==</code> için tek yaygın istisna <code>x == null</code> yazımıdır; hem <code>null</code> hem <code>undefined</code> için doğru verir.</p>
+
+<h3>Kısa devre: seçen işleçler</h3>
+<p><code>||</code> ve <code>&amp;&amp;</code> aslında true/false değil, iki yanındaki değerlerden birini verir. Sonuç soldan belliyse sağ taraf hiç çalışmaz. Bu, varsayılan değer vermek için kullanışlıdır ama 0 ve boş metni de “yok” sayar. <code>??</code> yalnızca <code>null</code> ve <code>undefined</code> için sağa geçer.</p>
+<div class="deney" data-ad="Ses düzeyi neden 50 oldu?" data-gorev><div class="aciklama">Kullanıcı sesi 0'a getirmiş ama program 50'de başlatıyor. Tek bir işleci değiştirerek onar.</div>
+<script type="text/plain">
+function sesDuzeyi(kayitli) {
+  return kayitli || 50;
+}
+
+console.log(sesDuzeyi(80));
+console.log(sesDuzeyi(0));
+console.log(sesDuzeyi(undefined));
+</script>
+<script type="text/plain" data-dil="test">
+kontrol("Kayıt 80 ise 80", sesDuzeyi(80) === 80);
+kontrol("Kayıt 0 ise 0 kalıyor", sesDuzeyi(0) === 0);
+kontrol("Kayıt yoksa 50", sesDuzeyi(undefined) === 50 && sesDuzeyi(null) === 50);
+</script>
+<p class="ipucu">0 “yok” demek değildir. Hangi işleç yalnızca <code>null</code> ve <code>undefined</code>'ı boş sayıyordu?</p>
+</div>
+<aside class="bugun"><p>9 katrilyonun üstündeki tam sayılar için <code>BigInt</code> var: <code>2n ** 64n</code>. Sonundaki <code>n</code> türü belirtir ve normal sayılarla karıştırılamaz; önce birini çevirmen gerekir.</p></aside>
+</main>
+</body>
+</html>

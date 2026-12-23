@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sözlük | İşleyiş</title>
+<meta name="description" content="JavaScript terimlerinin ve hata iletilerinin Türkçe açıklamaları.">
+<meta name="theme-color" content="#182221">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23182221'/%3E%3Cpath d='M9 5H5.5v22h3.5M23 5h3.5v22h-3.5' fill='none' stroke='%23ebe8dc' stroke-width='2.5'/%3E%3Cpath d='M11 9h10v3H11zM11 20h10v3H11z' fill='%23b9c4bc'/%3E%3Cpath d='M11 14.5h10v3H11z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/isleyis.css">
+<script defer src="js/harita.js"></script>
+<script defer src="js/kabuk.js"></script>
+<script defer src="js/dil.js"></script>
+<script defer src="js/yorumla.js"></script>
+<script defer src="js/calistir.js"></script>
+<script defer src="js/bilesen.js"></script>
+<script defer src="js/konu/sozluk.js"></script>
+</head>
+<body data-konu="sozluk" data-kok="">
+<noscript><p>Bu site JavaScript'i JavaScript ile anlatıyor. Örneklerin çalışması için tarayıcında JavaScript'i açman gerekiyor.</p></noscript>
+<main>
+<h1>Sözlük</h1>
+<p class="giris">Kaynakların çoğu İngilizce; karşına çıkan sözcüğün burada ne dediğimizi ve ne işe yaradığını bul.</p>
+<p><label for="suz">Terim ara (Türkçe ya da İngilizce)</label><br><input id="suz" type="search" autocomplete="off" spellcheck="false" placeholder="ör. closure, kapsam"></p>
+<p id="kac" class="solgun" role="status"></p>
+<div id="terimler" class="genis"></div>
+<h2 id="hatalar">Hata iletileri ne diyor?</h2>
+<p>Tarayıcılar hatayı İngilizce ve birbirinden biraz farklı söyler. Chrome'un söylenişi esas alındı. Örnek kutularında bu açıklamalar kendiliğinden çıkar.</p>
+<div id="hata-listesi" class="genis"></div>
+</main>
+</body>
+</html>

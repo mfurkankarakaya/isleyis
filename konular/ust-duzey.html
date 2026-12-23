@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Üst düzey fonksiyonlar | İşleyiş</title>
+<meta name="description" content="Döngü yazmak yerine niyeti yazmak: filter, map, reduce.">
+<meta name="theme-color" content="#182221">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23182221'/%3E%3Cpath d='M9 5H5.5v22h3.5M23 5h3.5v22h-3.5' fill='none' stroke='%23ebe8dc' stroke-width='2.5'/%3E%3Cpath d='M11 9h10v3H11zM11 20h10v3H11z' fill='%23b9c4bc'/%3E%3Cpath d='M11 14.5h10v3H11z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/isleyis.css">
+<script defer src="../js/harita.js"></script>
+<script defer src="../js/kabuk.js"></script>
+<script defer src="../js/dil.js"></script>
+<script defer src="../js/yorumla.js"></script>
+<script defer src="../js/calistir.js"></script>
+<script defer src="../js/bilesen.js"></script>
+<script defer src="../js/konu/ust-duzey.js"></script>
+</head>
+<body data-konu="ust-duzey" data-kok="../">
+<noscript><p>Bu site JavaScript'i JavaScript ile anlatıyor. Örneklerin çalışması için tarayıcında JavaScript'i açman gerekiyor.</p></noscript>
+<main>
+<h1>Üst düzey fonksiyonlar</h1>
+<p class="giris">Fonksiyon alan ya da fonksiyon veren fonksiyonlara üst düzey denir. İşlerin <em>nasıl</em> döneceğini bir kez yazar, <em>ne</em> yapılacağını dışarıdan alırsın. Sonuç, daha kısa değil ama niyeti daha açık koddur.</p>
+
+<h2 id="soyutlama">Boşluklu tarif</h2>
+<p class="benzetme">“Soğanı doğra” yazan tarif, bıçağın kaç kez inip kalkacağını anlatmaz. Okuyan bunu bilir, sen de yemeğe odaklanırsın.</p>
+<p>“Bir şeyi n kez yap” kalıbını düşün. Döngü hep aynı, değişen yalnızca gövde. Gövdeyi parametre yaparsak döngüyü bir daha yazmayız:</p>
+<div class="deney" data-ad="Gövdeyi dışarıdan almak" data-adim><script type="text/plain">
+function yinele(kez, is) {
+  for (let i = 0; i < kez; i++) is(i);
+}
+
+yinele(3, i => console.log("Tur", i + 1));
+
+let kareler = [];
+yinele(5, i => kareler.push(i * i));
+console.log(kareler);
+</script></div>
+<p>Aynı fikir ters yönde de işler: fonksiyon, yeni bir fonksiyon üretebilir. <code>const buyukten = n => m => m > n</code> yazarsan <code>buyukten(10)</code> hazır bir sınama olur.</p>
+
+<h2 id="bant">Süz, dönüştür, topla</h2>
+<p>Dizilerin üç temel üst düzey metodu bir üretim bandı gibi arka arkaya dizilir. <code>filter</code> eler, <code>map</code> her parçayı dönüştürür, <code>reduce</code> hepsini tek değere indirger. İlk ikisi asıl diziye dokunmaz.</p>
+<div class="alan genis" id="bant-kutu"><h3>Veri bandı</h3><p>Hayalî bir çalma listesi banttan geçiyor. İstasyonları değiştir; alttaki kod da değişir.</p></div>
+
+<h3>reduce'u sökelim</h3>
+<p>Üçlünün en zoru budur. Elinde bir birikim vardır; her elemanda birikimi günceller ve bir sonrakine devredersin. Adımlarken <code>birikim</code>'in değişimini izle.</p>
+<div class="adimlayici" data-ad="Birikim elden ele"><script type="text/plain">
+let sureler = [210, 95, 180];
+let toplam = sureler.reduce((birikim, sure) => birikim + sure, 0);
+let enUzun = sureler.reduce((a, b) => a > b ? a : b);
+console.log(toplam, enUzun);
+</script></div>
+<div class="tuzak"><h3>Başlangıç değerini atlama</h3><p>İkinci argüman verilmezse <code>reduce</code> ilk elemanı başlangıç sayar. Dizi boşsa elinde hiçbir şey kalmaz ve hata verir. Boş gelme ihtimali varsa başlangıcı mutlaka yaz.</p></div>
+
+<h2 id="ne-zaman">Döngü mü, zincir mi?</h2>
+<p>Zincir ara diziler üretir, o yüzden biraz daha çok iş yapar. Birkaç yüz elemanda bunu hissetmezsin; okunurluk kazancı daha değerlidir. Yüz binlerce elemanı her karede işliyorsan tek döngü yaz. Erken çıkman gerekiyorsa <code>some</code>, <code>every</code>, <code>find</code> aradığını bulunca durur; <code>forEach</code> durmaz.</p>
+<div class="tablo-kap"><table><tr><th>Sorun</th><th>Metot</th><th>Verdiği</th></tr>
+<tr><td>Uyanları istiyorum</td><td><code>filter</code></td><td>yeni dizi</td></tr>
+<tr><td>Her birini dönüştürmek istiyorum</td><td><code>map</code></td><td>aynı boyda yeni dizi</td></tr>
+<tr><td>İlk uyanı istiyorum</td><td><code>find</code>, <code>findIndex</code></td><td>eleman ya da sırası</td></tr>
+<tr><td>En az biri / hepsi uyuyor mu?</td><td><code>some</code>, <code>every</code></td><td>true / false</td></tr>
+<tr><td>Hepsinden tek sonuç çıkaracağım</td><td><code>reduce</code></td><td>herhangi bir değer</td></tr>
+<tr><td>Dönüştürüp bir kat düzleştireceğim</td><td><code>flatMap</code></td><td>yeni dizi</td></tr></table></div>
+
+<h2 id="metin">Hangi alfabe?</h2>
+<p>Bir metnin hangi yazı sistemiyle yazıldığını bulmak, üst düzey fonksiyonların güzel bir uygulamasıdır: karakterleri gez, her birine bir ad ver, adlara göre say. Unicode özellikleri sayesinde aralık tablosu taşımaya da gerek yok.</p>
+<div class="deney" data-ad="Karışık metnin dökümü"><script type="text/plain">
+const alfabeler = [
+  { ad: "Latin", desen: /\p{Script=Latin}/u },
+  { ad: "Kiril", desen: /\p{Script=Cyrillic}/u },
+  { ad: "Yunan", desen: /\p{Script=Greek}/u },
+  { ad: "Arap", desen: /\p{Script=Arabic}/u }
+];
+
+function say(ogeler, adVer) {
+  return Array.from(ogeler).reduce((sayim, oge) => {
+    let ad = adVer(oge);
+    if (ad) sayim[ad] = (sayim[ad] || 0) + 1;
+    return sayim;
+  }, {});
+}
+
+let metin = "merhaba, мир, κόσμε";
+let sayim = say(metin, h => alfabeler.find(a => a.desen.test(h))?.ad);
+let toplam = Object.values(sayim).reduce((a, b) => a + b, 0);
+for (let [ad, n] of Object.entries(sayim)) {
+  console.log(`%${Math.round(n / toplam * 100)} ${ad}`);
+}
+</script></div>
+
+<h2 id="alistirma">Şimdi sen</h2>
+<div class="deney" data-ad="Kendi map'ini yaz" data-gorev><div class="aciklama"><code>donustur</code>'ü yalnızca <code>reduce</code> kullanarak yaz. <code>.map</code> yasak.</div>
+<script type="text/plain">
+function donustur(dizi, f) {
+  return dizi.reduce((sonuc, oge) => {
+    return sonuc; // burayı tamamla
+  }, []);
+}
+console.log(donustur([1, 2, 3], n => n * 10));
+</script>
+<script type="text/plain" data-dil="test">
+kontrol("Üç eleman onla çarpılıyor", JSON.stringify(donustur([1, 2, 3], n => n * 10)) === "[10,20,30]");
+kontrol("Dizi döndüren f düzleşmiyor", JSON.stringify(donustur([1], n => [n, n])) === "[[1,1]]");
+kontrol("Asıl dizi değişmiyor", (d => { donustur(d, x => 0); return d[0] === 7; })([7]));
+kontrol(".map kullanılmadı", !/\.map\b/.test(donustur.toString()));
+</script>
+<p class="ipucu"><code>[...sonuc, f(oge)]</code> ile <code>sonuc.concat(f(oge))</code> aynı değildir; ikinci test bunu yakalar.</p>
+<script type="text/plain" data-dil="cozum">
+function donustur(dizi, f) {
+  return dizi.reduce((sonuc, oge) => [...sonuc, f(oge)], []);
+}
+</script></div>
+<div class="deney" data-ad="Döngüyü zincire çevir" data-gorev><div class="aciklama">Sınavdan geçenlerin adlarını nota göre büyükten küçüğe sıralı veren <code>gecenler</code> fonksiyonunu <code>filter</code>, <code>sort</code> ve <code>map</code> ile yeniden yaz. Bu sürümün gözden kaçan bir yan etkisi de var.</div>
+<script type="text/plain">
+const sinif = [
+  { ad: "Ece", not: 72 }, { ad: "Mert", not: 41 },
+  { ad: "Zeynep", not: 95 }, { ad: "Umut", not: 58 }
+];
+
+function gecenler(liste) {
+  liste.sort((a, b) => b.not - a.not);
+  let adlar = [];
+  for (let i = 0; i < liste.length; i++) {
+    if (liste[i].not >= 50) adlar.push(liste[i].ad);
+  }
+  return adlar;
+}
+console.log(gecenler(sinif));
+</script>
+<script type="text/plain" data-dil="test">
+const d = [{ ad: "A", not: 50 }, { ad: "B", not: 49 }, { ad: "C", not: 80 }];
+kontrol("Sıra ve eşik doğru", JSON.stringify(gecenler(d)) === '["C","A"]');
+kontrol("Verilen dizinin sırası bozulmuyor", d.map(x => x.ad).join("") === "ABC");
+kontrol("Elle yazılmış döngü kalmadı", !/\bfor\b|\bwhile\b/.test(gecenler.toString()));
+</script>
+<p class="ipucu"><code>filter</code> zaten yeni bir dizi verir. Sıralamayı ondan sonraya koyarsan asıl dizi rahat eder.</p>
+<script type="text/plain" data-dil="cozum">
+function gecenler(liste) {
+  return liste
+    .filter(o => o.not >= 50)
+    .sort((a, b) => b.not - a.not)
+    .map(o => o.ad);
+}
+</script></div>
+<aside class="bugun"><p>Gruplama artık hazır geliyor: <code>Object.groupBy(sarkilar, s => s.tur)</code> (ES2024). ES2025 ile <code>map</code>, <code>filter</code>, <code>take</code> gibi metotlar yineleyicilere de geldi. Ara dizi üretmeden, yalnızca istendikçe çalışırlar: <code>harita.values().filter(…).take(3).toArray()</code>.</p></aside>
+</main>
+</body>
+</html>

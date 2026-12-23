@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proje: Kurye robotu | İşleyiş</title>
+<meta name="description" content="Bir köy, bir çizge ve gitgide akıllanan üç robot.">
+<meta name="theme-color" content="#182221">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23182221'/%3E%3Cpath d='M9 5H5.5v22h3.5M23 5h3.5v22h-3.5' fill='none' stroke='%23ebe8dc' stroke-width='2.5'/%3E%3Cpath d='M11 9h10v3H11zM11 20h10v3H11z' fill='%23b9c4bc'/%3E%3Cpath d='M11 14.5h10v3H11z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/isleyis.css">
+<script defer src="../js/harita.js"></script>
+<script defer src="../js/kabuk.js"></script>
+<script defer src="../js/dil.js"></script>
+<script defer src="../js/yorumla.js"></script>
+<script defer src="../js/calistir.js"></script>
+<script defer src="../js/bilesen.js"></script>
+<script defer src="../js/konu/robot.js"></script>
+</head>
+<body data-konu="robot" data-kok="../">
+<noscript><p>Bu site JavaScript'i JavaScript ile anlatıyor. Örneklerin çalışması için tarayıcında JavaScript'i açman gerekiyor.</p></noscript>
+<main>
+<h1>Proje: Kurye robotu</h1>
+<p class="giris">Küçük bir köyde paket dağıtan bir robot yazacağız. Yeni kural yok; şimdiye kadarkileri birleştireceğiz: nesneler, saf fonksiyonlar, üst düzey düşünme. Önce robotu izle, sonra nasıl düşündüğünü sök.</p>
+
+<div class="alan genis" id="koy"><h2>Çınarlı köyü</h2></div>
+
+<h2 id="harita">Haritayı veriye çevirmek</h2>
+<p>Köy 11 yer ve 14 yoldan oluşuyor. Noktalar ve aralarındaki bağlardan kurulu bu yapıya <strong>çizge</strong> denir. Yolları yazması kolay bir biçimde tutup, sorması kolay bir biçime çeviriyoruz: “buradan nerelere gidilir?”</p>
+<pre><code>const yollar = ["Postane-Fırın", "Fırın-Çeşme", "Çeşme-Okul", /* … */];
+
+function haritaYap(yollar) {
+  const harita = {};
+  for (let [a, b] of yollar.map(y => y.split("-"))) {
+    (harita[a] ??= []).push(b);
+    (harita[b] ??= []).push(a);   // yollar iki yönlü
+  }
+  return harita;
+}</code></pre>
+
+<h2 id="durum">Dünyanın en küçük hâli</h2>
+<p>İlk akla gelen, robot, paket ve ev için birer sınıf yazmaktır. Biraz bekle. Programın bilmesi gereken yalnızca iki şey var: robot nerede, hangi paket nerede ve nereye gidecek? Taşınan paket, yeri robotla birlikte değişen pakettir; “taşınıyor” diye ayrı bir işaret bile gerekmez.</p>
+<pre><code>function git(durum, hedef) {
+  if (!harita[durum.yer].includes(hedef)) return durum;   // yol yok
+  return {
+    yer: hedef,
+    paketler: durum.paketler
+      .map(p => p.yer === durum.yer ? { ...p, yer: hedef } : p) // elindekiler gelsin
+      .filter(p => p.yer !== p.adres)                            // varanlar teslim
+  };
+}</code></pre>
+<p><code>git</code> eski durumu değiştirmez, yenisini döndürür. Bu küçük disiplin üç şey kazandırır: geri almak bedava olur, bir robotu denerken gerçek dünyayı bozmazsın ve “bunu kim değiştirdi?” sorusu ortadan kalkar. Böyle değişmeyen yapılara kalıcı (persistent) veri denir.</p>
+
+<h2 id="robotlar">Robot dediğin bir fonksiyon</h2>
+<p>Robot, duruma ve kendi hafızasına bakıp bir yön ve yeni bir hafıza verir. Üç nesil robotumuz var:</p>
+<ul>
+<li><strong>Şaşkın:</strong> rastgele komşuya gider. Er geç hepsini dağıtır.</li>
+<li><strong>Dolmuş:</strong> köyün tamamından geçen sabit bir hattı döner. En çok iki turda biter, çünkü ilk turda her paketi almış olur.</li>
+<li><strong>Navigasyon:</strong> hafızasında yol yoksa bir paket seçer ve ona giden en kısa yolu hesaplar.</li>
+</ul>
+<h3>En kısa yol: dalga gibi yayılmak</h3>
+<p class="benzetme">Suya taş attığında halka her yöne aynı hızla büyür. Kıyıdaki bir kayığa ilk değen dalga, en kısa yoldan gelendir.</p>
+<p>Yöntemin adı genişlik öncelikli arama. Bir iş listesi tut; bulunduğun yerle başla. Sıradaki yerin komşularını, oraya gelen yolla birlikte listenin <em>sonuna</em> ekle. Hedefe ilk ulaşan yol en kısasıdır. Daha önce uğradığın yeri tekrar ekleme.</p>
+<div class="alan genis" id="dalga"><h3>Dalgayı izle</h3></div>
+
+<h2 id="seninki">Kendi robotunu yarıştır</h2>
+<p>Aşağıdaki robot navigasyonun aynısı: listedeki ilk paketle ilgileniyor. Oysa belki kapının önünde başka paket var. Bütün paketlere bakıp en kısa yolu olanı seçtir. <code>yolBul(nereden, nereye)</code>, <code>harita</code> ve <code>git</code> kullanıma hazır.</p>
+<div class="alan genis" id="yaris"><h3>Robot atölyesi</h3></div>
+<p>Tek karşılaşma bir şey kanıtlamaz; bir robota kolay iş denk gelmiş olabilir. Bu yüzden yarış, aynı 200 dünyayı bütün robotlara verip adım ortalamasını alır.</p>
+<details><summary>Daha iyi bir robot</summary>
+<pre><code>function robot(durum, hafiza) {
+  if (hafiza.length === 0) {
+    const yollar = durum.paketler.map(p => p.yer !== durum.yer
+      ? { yol: yolBul(durum.yer, p.yer), alma: true }
+      : { yol: yolBul(durum.yer, p.adres), alma: false });
+    // Kısa yol iyi; eşitlikte paket almak teslimden iyi
+    const puan = y => -y.yol.length + (y.alma ? 0.5 : 0);
+    hafiza = yollar.reduce((a, b) => puan(b) > puan(a) ? b : a).yol;
+  }
+  return { yon: hafiza[0], hafiza: hafiza.slice(1) };
+}</code></pre></details>
+</main>
+</body>
+</html>

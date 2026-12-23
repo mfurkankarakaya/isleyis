@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapanış ve özyineleme | İşleyiş</title>
+<meta name="description" content="Doğduğu yeri unutmayan fonksiyonlar ve kendini çağıranlar.">
+<meta name="theme-color" content="#182221">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23182221'/%3E%3Cpath d='M9 5H5.5v22h3.5M23 5h3.5v22h-3.5' fill='none' stroke='%23ebe8dc' stroke-width='2.5'/%3E%3Cpath d='M11 9h10v3H11zM11 20h10v3H11z' fill='%23b9c4bc'/%3E%3Cpath d='M11 14.5h10v3H11z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/isleyis.css">
+<script defer src="../js/harita.js"></script>
+<script defer src="../js/kabuk.js"></script>
+<script defer src="../js/dil.js"></script>
+<script defer src="../js/yorumla.js"></script>
+<script defer src="../js/calistir.js"></script>
+<script defer src="../js/bilesen.js"></script>
+<script defer src="../js/konu/kapanis.js"></script>
+</head>
+<body data-konu="kapanis" data-kok="../">
+<noscript><p>Bu site JavaScript'i JavaScript ile anlatıyor. Örneklerin çalışması için tarayıcında JavaScript'i açman gerekiyor.</p></noscript>
+<main>
+<h1>Kapanış ve özyineleme</h1>
+<p class="giris">İki fikir, ikisi de fonksiyonun sıradan bir değer olmasından doğar. Kapanış, fonksiyonun doğduğu odayı hatırlamasıdır. Özyineleme, fonksiyonun işi kendi küçük kopyasına bırakmasıdır.</p>
+
+<h2 id="kapanis">Kapanış (closure)</h2>
+<p class="benzetme">Şehir dışına okumaya giden biri, mahallesini sırt çantasında götürür. Mahalle taşınmış gibi olur ama anahtarı hâlâ ondadır.</p>
+<p>Bir fonksiyon bitince yerel değişkenleri çoğunlukla silinir. Ama içeride yeni bir fonksiyon oluşturup dışarı verdiysen ve bu fonksiyon o değişkenleri kullanıyorsa, değişkenler onunla birlikte yaşamaya devam eder. Bellek bölümündeki mavi kutular bu sırt çantalarıdır.</p>
+<div class="adimlayici" data-ad="İki sayaç, iki ayrı çanta"><div class="aciklama"><code>sayacYap</code> iki kez çağrılıyor. Her çağrı kendi <code>n</code>'ini yaratıyor; sayaçlar birbirini etkilemiyor.</div><script type="text/plain">
+function sayacYap(baslangic) {
+  let n = baslangic;
+  return () => {
+    n += 1;
+    return n;
+  };
+}
+let yolcu = sayacYap(0);
+let bilet = sayacYap(100);
+yolcu();
+bilet();
+console.log(yolcu(), bilet());
+</script></div>
+<p>Kapanış iki işte sürekli karşına çıkar. Birincisi <strong>ayarlı fonksiyon</strong> üretmek: <code>carpan(2)</code> sana “ikiyle çarp” fonksiyonunu verir. İkincisi <strong>gizlemek</strong>: yukarıdaki <code>n</code>'e dışarıdan kimse dokunamaz, tek yol verdiğin fonksiyondur.</p>
+<div class="deney" data-ad="Kapanış değeri değil, değişkeni tutar" data-adim><div class="aciklama">Üç zamanlayıcı 0, 1, 2 yazmalıydı. <code>var</code>, döngünün tamamı için tek değişken açar; üçü de onun son hâlini görür. <code>let</code> yap ve fark et.</div><script type="text/plain">
+let isler = [];
+for (var i = 0; i < 3; i++) {
+  isler.push(() => i);
+}
+console.log(isler.map(is => is()));
+</script></div>
+<div class="deney" data-ad="Yalnızca bir kez" data-gorev><div class="aciklama"><code>birKez(f)</code>, <code>f</code>'yi ilk çağrıda çalıştıran, sonraki çağrılarda ilk sonucu geri veren bir fonksiyon döndürsün. “Sipariş ver” düğmesine iki kez basılınca tek sipariş gitsin.</div>
+<script type="text/plain">
+function birKez(f) {
+  return (...args) => f(...args);
+}
+
+let siparis = birKez(ad => {
+  console.log("Sipariş gitti:", ad);
+  return ad + " #1";
+});
+console.log(siparis("pide"));
+console.log(siparis("pide"));
+</script>
+<script type="text/plain" data-dil="test">
+let sayi = 0, g = birKez(x => { sayi++; return x * 2; });
+let ilk = g(5), iki = g(9);
+kontrol("İlk sonuç doğru", ilk === 10);
+kontrol("İkinci çağrı f'yi çalıştırmıyor", sayi === 1);
+kontrol("İkinci çağrı ilk sonucu veriyor", iki === 10);
+let h = birKez(() => undefined), say2 = 0, k = birKez(() => { say2++; });
+k(); k(); kontrol("undefined döndüren fonksiyonda da bir kez", say2 === 1);
+</script>
+<p class="ipucu">Dış fonksiyonda iki değişken tut: çalıştı mı, sonucu neydi? Sonucun kendisine bakarak karar verirsen <code>undefined</code> döndüren fonksiyonlarda yanılırsın.</p>
+<script type="text/plain" data-dil="cozum">
+function birKez(f) {
+  let calisti = false, sonuc;
+  return (...args) => {
+    if (!calisti) {
+      calisti = true;
+      sonuc = f(...args);
+    }
+    return sonuc;
+  };
+}
+</script></div>
+
+<h2 id="ozyineleme">Özyineleme (recursion)</h2>
+<p class="benzetme">Sırada kaçıncı olduğunu bilmek istiyorsun. Öndekine sorarsın, o da öndekine sorar. En baştaki “birinciyim” der, cevap birer artarak sana kadar gelir.</p>
+<p>Özyinelemeli fonksiyonun iki parçası olur. <strong>Durma koşulu</strong>: cevabı zaten bilinen en küçük durum. <strong>Küçültme</strong>: sorunu durma koşuluna yaklaştıran çağrı. Birini unutursan yığın taşar.</p>
+<div class="adimlayici" data-ad="Kuyrukta kaçıncıyım?"><script type="text/plain">
+function kacinci(ondekiler) {
+  if (ondekiler === 0) return 1;
+  return kacinci(ondekiler - 1) + 1;
+}
+console.log(kacinci(3));
+</script></div>
+<p>Düz sayma işini döngü daha hızlı yapar. Özyineleme, verinin kendisi dallandığında parlar: klasör içinde klasör, yoruma yanıt, sayfanın etiket ağacı.</p>
+<div class="deney" data-ad="Klasörlerin boyu" data-adim><script type="text/plain">
+const arsiv = { ad: "Müzik", icerik: [
+  { ad: "kayıt.wav", boy: 40 },
+  { ad: "Provalar", icerik: [
+    { ad: "salı.mp3", boy: 5 },
+    { ad: "cuma.mp3", boy: 7 }
+  ] }
+] };
+
+function boy(oge) {
+  if (!oge.icerik) return oge.boy;
+  let toplam = 0;
+  for (let ic of oge.icerik) toplam += boy(ic);
+  return toplam;
+}
+console.log(boy(arsiv), "MB");
+</script></div>
+
+<h3>Aynı soruyu kaç kez soruyorsun?</h3>
+<p>Fibonacci dizisinde her sayı önceki ikisinin toplamıdır. Tanımı aynen koda dökmek şıktır ama her çağrı ikiye dallanır. Ağaçta aynı alt sorunun kaç kez çözüldüğüne bak, sonra hafızayı aç.</p>
+<div class="alan genis" id="agac"><h3>Özyineleme ağacı</h3></div>
+
+<h3>Yol arayan özyineleme</h3>
+<p>Kasada yalnızca belirli paralar var ve tutarı tam ödemen gerekiyor. En büyük paradan başlayıp hep onu vermek akla yatkın görünür ama takılabilir: 6 lirayı 5'lik ve 3'lüklerle öderken önce 5 verirsen kalan 1 lirayı ödeyemezsin. Fonksiyon bir seçeneği sonuna dek dener, çıkmazsa geri dönüp ötekini dener. Bu yönteme geri izleme denir; labirent, sudoku ve düzenli ifadeler aynı mantıkla çözülür.</p>
+<div class="deney" data-ad="Tam para" data-adim><div class="aciklama">Adım adım izlerken yığının nasıl uzayıp geri çekildiğine bak. Sonra tutarı 7 yap: neden yolu yok?</div><script type="text/plain">
+function ode(kalan, paralar) {
+  if (kalan === 0) return [];
+  if (kalan < 0) return null;
+  for (let para of paralar) {
+    let gerisi = ode(kalan - para, paralar);
+    if (gerisi) return [para, ...gerisi];
+  }
+  return null;
+}
+console.log(ode(6, [5, 3]));
+</script></div>
+<div class="deney" data-ad="İç içe listeyi düzleştir" data-gorev><div class="aciklama"><code>duzlestir([1, [2, [3, 4]], 5])</code> sonucu <code>[1, 2, 3, 4, 5]</code> olsun. Kaç kat iç içe olduğunu bilmiyorsun.</div>
+<script type="text/plain">
+function duzlestir(liste) {
+  let sonuc = [];
+  for (let oge of liste) {
+    sonuc.push(oge); // oge bir diziyse?
+  }
+  return sonuc;
+}
+console.log(duzlestir([1, [2, [3, 4]], 5]));
+</script>
+<script type="text/plain" data-dil="test">
+let ay = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+kontrol("Örnek çalışıyor", ay(duzlestir([1, [2, [3, 4]], 5]), [1, 2, 3, 4, 5]));
+kontrol("Beş kat derin", ay(duzlestir([[[[["a"]]]]]), ["a"]));
+kontrol("Boş dizi", ay(duzlestir([]), []));
+</script>
+<p class="ipucu"><code>Array.isArray(oge)</code> ile sına. Diziyse kendini çağır ve sonucu <code>...</code> ile yay.</p>
+<script type="text/plain" data-dil="cozum">
+function duzlestir(liste) {
+  let sonuc = [];
+  for (let oge of liste) {
+    if (Array.isArray(oge)) sonuc.push(...duzlestir(oge));
+    else sonuc.push(oge);
+  }
+  return sonuc;
+}
+// Hazırı da var: liste.flat(Infinity)
+</script></div>
+</main>
+</body>
+</html>

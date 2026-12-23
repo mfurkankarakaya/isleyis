@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Node.js | İşleyiş</title>
+<meta name="description" content="Dosyalar, akışlar ve kendi HTTP sunucun.">
+<meta name="theme-color" content="#182221">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23182221'/%3E%3Cpath d='M9 5H5.5v22h3.5M23 5h3.5v22h-3.5' fill='none' stroke='%23ebe8dc' stroke-width='2.5'/%3E%3Cpath d='M11 9h10v3H11zM11 20h10v3H11z' fill='%23b9c4bc'/%3E%3Cpath d='M11 14.5h10v3H11z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/isleyis.css">
+<script defer src="../js/harita.js"></script>
+<script defer src="../js/kabuk.js"></script>
+<script defer src="../js/dil.js"></script>
+<script defer src="../js/yorumla.js"></script>
+<script defer src="../js/calistir.js"></script>
+<script defer src="../js/bilesen.js"></script>
+<script defer src="../js/konu/node.js"></script>
+</head>
+<body data-konu="node" data-kok="../">
+<noscript><p>Bu site JavaScript'i JavaScript ile anlatıyor. Örneklerin çalışması için tarayıcında JavaScript'i açman gerekiyor.</p></noscript>
+<main>
+<h1>Node.js</h1>
+<p class="giris">Tarayıcı, JavaScript'e bir ekran ve bir kum havuzu verir. Node.js ise aynı dile dosya sistemini, ağı ve uçbirimi verir. Dil aynı kalır, çevresindeki dünya değişir.</p>
+
+<h2 id="ucbirim">Uçbirimde ilk adımlar</h2>
+<p>Node kuruluysa <code>node dosya.js</code> yazmak yeter. Ekranda sayfa yoktur; <code>console.log</code> uçbirime yazar. <code>document</code> ve <code>alert</code> burada bulunmaz, onların yerine <code>process</code> ve dosya modülleri vardır. Gerçek uçbirime geçmeden komutları burada dene.</p>
+<div class="alan genis" id="ucb"><h3>Uçbirim benzetimi</h3></div>
+
+<h2 id="modul">Modüller ve paketler</h2>
+<p>Hazır modüllerin adı <code>node:</code> ile başlar. <code>./</code> ile başlayanlar yanındaki dosyalardır. Geri kalanlar <code>node_modules</code> klasöründe aranır; oraya paketleri <code>npm install</code> koyar.</p>
+<pre><code>import { readFile } from "node:fs/promises";   // Node'un kendisi
+import { bicimle } from "./bicim.js";           // yandaki dosya
+import express from "express";                  // kurulan paket</code></pre>
+<p><code>package.json</code> projenin kimliğidir. İçindeki <code>"type": "module"</code> satırı <code>.js</code> dosyalarının ES modülü sayılmasını sağlar. Sürüm numarasının üç parçası bir sözdür: <code>2.4.1</code> için ilk sayı “eski kod bozulabilir”, ikinci “yeni özellik”, üçüncü “düzeltme” demektir. <code>^2.4.1</code> yazarsan 3'e kadar olan yenilikleri kabul edersin.</p>
+
+<h2 id="dosya">Dosyalar ve akışlar</h2>
+<pre><code>import { readFile, writeFile } from "node:fs/promises";
+
+const metin = await readFile("liste.txt", "utf8");
+const satirlar = metin.split("\n").filter(s => s.trim());
+await writeFile("sayi.txt", String(satirlar.length));</code></pre>
+<p><code>"utf8"</code> yazmazsan metin değil, ham baytlardan oluşan bir <code>Buffer</code> gelir. <code>readFileSync</code> gibi eşzamanlı sürümler kısa betiklerde rahattır ama sunucuda kullanma: dosya okunurken bütün kullanıcılar bekler.</p>
+<p>Büyük dosyayı belleğe topluca almak yerine <strong>akış</strong> (stream) ile parça parça taşıyabilirsin. Kovayla su taşımak gibi: havuz ne kadar büyük olursa olsun elinde bir kova vardır.</p>
+<div class="alan" id="akis"><h3>Havuz mu, kova mı?</h3></div>
+
+<h2 id="sunucu">Kendi HTTP sunucun</h2>
+<p>Sunucu, her istek için çağrılan bir fonksiyondur. <code>istek</code> okunabilir, <code>yanit</code> yazılabilir bir akıştır.</p>
+<pre><code>import { createServer } from "node:http";
+
+createServer((istek, yanit) => {
+  yanit.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+  yanit.end(`&lt;h1>Merhaba&lt;/h1>&lt;p>İstediğin yol: ${istek.url}&lt;/p>`);
+}).listen(8000, "127.0.0.1");</code></pre>
+<p>Bunu çalıştırıp tarayıcıda <code>http://localhost:8000</code> adresini açarsan kendi bilgisayarınla konuşursun. <code>127.0.0.1</code> yazmak, sunucuyu yalnızca bu bilgisayara açar.</p>
+<div class="tuzak"><h3>Bu örnekte bilerek bırakılmış bir açık var</h3><p><code>istek.url</code> doğrudan HTML'in içine yazılıyor. Adresin içine etiket koyan biri sayfaya kendi kodunu sokabilir. Dışarıdan gelen her metni HTML'e koymadan önce <code>&lt;</code> ve <code>&amp;</code> işaretlerinden arındır.</p></div>
+
+<h3>Klasörden kaçış</h3>
+<p>Dosya sunan bir sunucuda istenen yolu diskteki yola çevirirsin. Biri <code>/../../parolalar.txt</code> isterse ne olur? Klasörden dışarı çıkıp her dosyayı okuyabilir. Tek satırlık kontrol yetmez, çünkü noktalar <code>%2e%2e</code> diye de yazılabilir ve <code>/kamu-gizli</code> adı da <code>/kamu</code> ile başlar.</p>
+<div class="deney" data-ad="Kapıdaki görevli" data-gorev><div class="aciklama"><code>guvenliYol(kok, istek)</code> yolu çözsün, noktaları sadeleştirsin ve sonuç <code>kok</code>'ün içinde değilse <code>null</code> döndürsün.</div>
+<script type="text/plain">
+function guvenliYol(kok, istek) {
+  return kok + istek;
+}
+
+for (let i of ["/a.txt", "/../gizli.txt", "/%2e%2e/gizli.txt", "/x/../b.txt"]) {
+  console.log(i.padEnd(20), guvenliYol("/kamu", i));
+}
+</script>
+<script type="text/plain" data-dil="test">
+kontrol("Sıradan dosya", guvenliYol("/kamu", "/a/b.txt") === "/kamu/a/b.txt");
+kontrol("İçeride kalan .. serbest", guvenliYol("/kamu", "/x/../b.txt") === "/kamu/b.txt");
+kontrol("Dışarı çıkan reddediliyor", guvenliYol("/kamu", "/../gizli.txt") === null && guvenliYol("/kamu", "/a/../../g.txt") === null);
+kontrol("Kodlanmış noktalar da", guvenliYol("/kamu", "/%2e%2e/gizli.txt") === null && guvenliYol("/kamu", "/..%2fgizli.txt") === null);
+kontrol("Benzer adlı komşu klasör", guvenliYol("/kamu", "/../kamu-gizli/a.txt") === null);
+kontrol("Bozuk kodlama patlatmıyor", guvenliYol("/kamu", "/%zz") === null);
+</script>
+<p class="ipucu"><code>decodeURIComponent</code> ile başla (bozuk metinde hata fırlatır). Yolu <code>/</code> ile böl, bir yığın tut: <code>..</code> gelince birini çıkar, yığın boşken <code>..</code> gelirse reddet. Gerçek Node kodunda bu iş için <code>path.resolve</code> var.</p>
+<script type="text/plain" data-dil="cozum">
+function guvenliYol(kok, istek) {
+  let yol;
+  try { yol = decodeURIComponent(istek); } catch (e) { return null; }
+  const yigin = [];
+  for (let parca of yol.split("/")) {
+    if (parca === "" || parca === ".") continue;
+    if (parca === "..") {
+      if (!yigin.length) return null;   // köke kadar geldik, dışarısı yasak
+      yigin.pop();
+    } else {
+      yigin.push(parca);
+    }
+  }
+  return [kok, ...yigin].join("/");
+}
+</script></div>
+
+<h2 id="ornek">Çalışan örnek: dosya sunucusu</h2>
+<p>Bu bölümün tamamı, İşleyiş klasöründeki <code>ornek-projeler/dosya-sunucusu</code> içinde çalışır hâlde duruyor. Hiç paket gerektirmez. <code>GET</code> okur, <code>PUT</code> yazar, <code>DELETE</code> siler, <code>MKCOL</code> klasör açar.</p>
+<pre><code data-dil="duz">cd ornek-projeler/dosya-sunucusu
+node sunucu.mjs
+
+# başka bir uçbirimde
+curl http://localhost:8000/selam.txt
+curl -X PUT -d "yeni not" http://localhost:8000/not.txt</code></pre>
+<p>Kodunu okurken üç şeye dikkat et: yöntemlerin bir nesnede toplanması, hataların <code>HttpHatasi</code> ile durum koduna dönüşmesi ve dosyaların <code>pipeline</code> ile belleğe alınmadan akıtılması.</p>
+<aside class="bugun"><p>Aralık 2026'da uzun süreli destek (LTS) sürümü Node 26. Node 27'den başlayarak yılda bir ana sürüm çıkacak ve hepsi LTS olacak. Güncel Node, tür notları içeren <code>.ts</code> dosyalarını da ayrı bir derleme adımı olmadan çalıştırabiliyor; notları siliyor, denetlemiyor. Tarayıcıdaki <code>fetch</code> Node'da da hazır.</p></aside>
+</main>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proje: Kendi dilin | İşleyiş</title>
+<meta name="description" content="Çözümleyici ve yorumlayıcıyla küçük bir dil: Çekirdek.">
+<meta name="theme-color" content="#182221">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23182221'/%3E%3Cpath d='M9 5H5.5v22h3.5M23 5h3.5v22h-3.5' fill='none' stroke='%23ebe8dc' stroke-width='2.5'/%3E%3Cpath d='M11 9h10v3H11zM11 20h10v3H11z' fill='%23b9c4bc'/%3E%3Cpath d='M11 14.5h10v3H11z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/isleyis.css">
+<script defer src="../js/harita.js"></script>
+<script defer src="../js/kabuk.js"></script>
+<script defer src="../js/dil.js"></script>
+<script defer src="../js/yorumla.js"></script>
+<script defer src="../js/calistir.js"></script>
+<script defer src="../js/bilesen.js"></script>
+<script defer src="../js/konu/dil.js"></script>
+</head>
+<body data-konu="dil" data-kok="../">
+<noscript><p>Bu site JavaScript'i JavaScript ile anlatıyor. Örneklerin çalışması için tarayıcında JavaScript'i açman gerekiyor.</p></noscript>
+<main>
+<h1>Proje: Kendi dilin</h1>
+<p class="giris">Programlama dili de bir programdır. Bu sayfada “Çekirdek” adında küçücük bir Türkçe dil kuruyoruz. Metni parçalıyor, ağaca çeviriyor, ağacı yürütüyoruz. JavaScript'in senin kodunla yaptığı da özünde budur.</p>
+
+<div class="alan genis" id="cekirdek"><h2>Çekirdek tezgâhı</h2></div>
+
+<h2 id="kural">Dilin tek kuralı</h2>
+<p>Çekirdek'te her şey ifadedir ve yalnızca üç çeşit ifade var: <strong>değer</strong> (<code>12</code>, <code>"selam"</code>), <strong>ad</strong> (<code>x</code>, <code>toplam</code>, <code>+</code>) ve <strong>uygulama</strong> (<code>f(a, b)</code>). İşleç diye ayrı bir kavram yok; <code>+(2, 3)</code> yazılır, çünkü <code>+</code> da sıradan bir addır. Kural azalınca çözümleyici de kısalır.</p>
+
+<h2 id="cozumle">1. Metinden ağaca</h2>
+<p>Önce metni belirteçlere böleriz. Sonra <strong>çözümleyici</strong> soldan sağa okur. Bir ifade gördükten sonra parantez geliyorsa bu bir uygulamadır ve argümanların her biri yine birer ifadedir. İfade tanımı kendini içerdiği için fonksiyon da kendini çağırır.</p>
+<pre><code>function cozumle(metin) {
+  const b = metin.match(/#.*|"[^"]*"|[(),]|[^\s(),"]+/g).filter(x => x[0] !== "#");
+  let i = 0;
+  function ifade() {
+    const x = b[i++];
+    let dugum;
+    if (x === undefined) throw new SyntaxError("Program erken bitti");
+    if (/^[(),]$/.test(x)) throw new SyntaxError("Beklenmeyen " + x);
+    if (x[0] === '"') dugum = { tur: "deger", deger: x.slice(1, -1) };
+    else if (/^-?\d+(\.\d+)?$/.test(x)) dugum = { tur: "deger", deger: Number(x) };
+    else dugum = { tur: "ad", ad: x };
+    while (b[i] === "(") {              // f(…) hatta f(…)(…)
+      const args = [];
+      i++;
+      while (b[i] !== ")") {
+        args.push(ifade());
+        if (b[i] === ",") i++;
+        else if (b[i] !== ")") throw new SyntaxError(", ya da ) bekleniyordu");
+      }
+      i++;
+      dugum = { tur: "uygula", f: dugum, args };
+    }
+    return dugum;
+  }
+  const agac = ifade();
+  if (i &lt; b.length) throw new SyntaxError("Fazladan metin: " + b[i]);
+  return agac;
+}</code></pre>
+
+<h2 id="yurut">2. Ağacı yürütmek</h2>
+<p>Yürütücü düğümün türüne bakar. Değerse verir, adsa kapsamda arar, uygulamaysa önce argümanları sonra fonksiyonu çalıştırır. Ama <code>eğer</code> böyle işleyemez: iki dalı da baştan hesaplarsa seçim yapmanın anlamı kalmaz. Bu yüzden bazı adlar <strong>özel biçimdir</strong>; argümanlarını hesaplanmamış ağaç olarak alırlar.</p>
+<pre><code>function yurut(d, kapsam) {
+  if (d.tur === "deger") return d.deger;
+  if (d.tur === "ad") {
+    if (d.ad in kapsam) return kapsam[d.ad];
+    throw new ReferenceError("Tanımsız ad: " + d.ad);
+  }
+  if (d.f.tur === "ad" &amp;&amp; d.f.ad in OZEL) return OZEL[d.f.ad](d.args, kapsam);
+  const f = yurut(d.f, kapsam);
+  if (typeof f !== "function") throw new TypeError("Fonksiyon olmayan bir şey çağrıldı");
+  return f(...d.args.map(a => yurut(a, kapsam)));
+}
+
+const OZEL = Object.assign(Object.create(null), {
+  "yap":    (a, k) => a.reduce((_, d) => yurut(d, k), false),
+  "eğer":   (a, k) => yurut(a[0], k) !== false ? yurut(a[1], k) : yurut(a[2], k),
+  "iken":   (a, k) => { while (yurut(a[0], k) !== false) yurut(a[1], k); return false; },
+  "tanımla":(a, k) => k[a[0].ad] = yurut(a[1], k),
+  "fonk":   (a, k) => (...gelen) => {
+    const ic = Object.create(k);                       // yeni oda, kapısı dışarı açık
+    a.slice(0, -1).forEach((p, i) => ic[p.ad] = gelen[i]);
+    return yurut(a[a.length - 1], ic);
+  }
+});</code></pre>
+<p>Kapsam zincirini kurmak için yeni bir düzenek yazmadık; prototip zinciri tam da bunu yapıyor. İç kapsamın prototipi dış kapsam, yani bulunamayan ad kendiliğinden dışarıda aranıyor. <code>fonk</code>'un doğduğu kapsamı (<code>k</code>) hatırlaması da kapanıştan geliyor. Dilin özelliklerini, altındaki dilden ödünç aldık.</p>
+
+<h2 id="derleme">Yorumlamak ve derlemek</h2>
+<p>Bizimki <strong>yorumlayıcı</strong>: ağacı doğrudan yürütüyor. Önce başka bir dile çevirip onu çalıştırsaydık <strong>derleyici</strong> olurdu. Çekirdek'i JavaScript metnine çeviren kısa bir fonksiyon, programı epey hızlandırır. Tarayıcının motoru ikisini birden yapar: önce yorumlar, çok çalışan yerleri makine koduna derler.</p>
+<p>Küçük diller yalnızca oyuncak değildir. Belirli bir iş için tasarlanan <strong>alana özel dil</strong>, o işi genel amaçlı dilden daha açık anlatır. CSS seçicileri, düzenli ifadeler ve nota yazımı bunlara örnektir.</p>
+
+<h2 id="alistirma">Dile yeni bir sözcük ekle</h2>
+<div class="deney" data-ad="ve / veya" data-gorev><div class="aciklama"><code>ve(a, b)</code> ile <code>veya(a, b)</code> ekle. Kısa devre yapsınlar: sonuç solda belliyse sağ taraf hiç çalışmasın. Sıradan fonksiyon olarak yazarsan son kontrolden geçemezsin; nedenini düşün.</div>
+<script type="text/plain">
+function cozumle(metin) {
+  const b = metin.match(/"[^"]*"|[(),]|[^\s(),"]+/g);
+  let i = 0;
+  function ifade() {
+    const x = b[i++];
+    let d = x[0] === '"' ? { tur: "deger", deger: x.slice(1, -1) }
+      : /^-?\d/.test(x) ? { tur: "deger", deger: Number(x) } : { tur: "ad", ad: x };
+    while (b[i] === "(") {
+      const args = [];
+      for (i++; b[i] !== ")"; ) { args.push(ifade()); if (b[i] === ",") i++; }
+      i++;
+      d = { tur: "uygula", f: d, args };
+    }
+    return d;
+  }
+  return ifade();
+}
+function yurut(d, k) {
+  if (d.tur === "deger") return d.deger;
+  if (d.tur === "ad") return k[d.ad];
+  if (d.f.ad in OZEL) return OZEL[d.f.ad](d.args, k);
+  return yurut(d.f, k)(...d.args.map(a => yurut(a, k)));
+}
+const OZEL = {
+  yap: (a, k) => a.reduce((_, d) => yurut(d, k), false),
+  // ve, veya
+};
+const kapsam = {
+  doğru: true, yanlış: false,
+  ">": (a, b) => a > b,
+  yaz: x => (console.log(x), x)
+};
+
+yurut(cozumle(`yaz(ve(>(5, 3), >(2, 1)))`), kapsam);
+</script>
+<script type="text/plain" data-dil="test">
+const c = m => yurut(cozumle(m), kapsam);
+kontrol("ve", c("ve(doğru, doğru)") === true && c("ve(doğru, yanlış)") === false && c("ve(yanlış, doğru)") === false);
+kontrol("veya", c("veya(yanlış, doğru)") === true && c("veya(yanlış, yanlış)") === false);
+let n = ciktilar.length; c('ve(yanlış, yaz("olmamalı"))'); c('veya(doğru, yaz("olmamalı"))');
+kontrol("Kısa devre: sağ taraf çalışmadı", ciktilar.length === n);
+</script>
+<p class="ipucu"><code>eğer</code>'in nasıl yazıldığına bak: argümanlarını ağaç olarak alıyor, istediğini istediği zaman <code>yurut</code>'e veriyor.</p>
+<script type="text/plain" data-dil="cozum">
+function cozumle(metin) {
+  const b = metin.match(/"[^"]*"|[(),]|[^\s(),"]+/g);
+  let i = 0;
+  function ifade() {
+    const x = b[i++];
+    let d = x[0] === '"' ? { tur: "deger", deger: x.slice(1, -1) }
+      : /^-?\d/.test(x) ? { tur: "deger", deger: Number(x) } : { tur: "ad", ad: x };
+    while (b[i] === "(") {
+      const args = [];
+      for (i++; b[i] !== ")"; ) { args.push(ifade()); if (b[i] === ",") i++; }
+      i++;
+      d = { tur: "uygula", f: d, args };
+    }
+    return d;
+  }
+  return ifade();
+}
+function yurut(d, k) {
+  if (d.tur === "deger") return d.deger;
+  if (d.tur === "ad") return k[d.ad];
+  if (d.f.ad in OZEL) return OZEL[d.f.ad](d.args, k);
+  return yurut(d.f, k)(...d.args.map(a => yurut(a, k)));
+}
+const OZEL = {
+  yap: (a, k) => a.reduce((_, d) => yurut(d, k), false),
+  // Eklenen iki satır:
+  ve: (a, k) => yurut(a[0], k) === false ? false : yurut(a[1], k),
+  veya: (a, k) => { const s = yurut(a[0], k); return s !== false ? s : yurut(a[1], k); }
+};
+const kapsam = {
+  doğru: true, yanlış: false,
+  ">": (a, b) => a > b,
+  yaz: x => (console.log(x), x)
+};
+</script></div>
+</main>
+</body>
+</html>

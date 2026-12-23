@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olay döngüsü ve üreteçler | İşleyiş</title>
+<meta name="description" content="Hangi iş ne zaman sıraya girer, kim önce çalışır?">
+<meta name="theme-color" content="#182221">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23182221'/%3E%3Cpath d='M9 5H5.5v22h3.5M23 5h3.5v22h-3.5' fill='none' stroke='%23ebe8dc' stroke-width='2.5'/%3E%3Cpath d='M11 9h10v3H11zM11 20h10v3H11z' fill='%23b9c4bc'/%3E%3Cpath d='M11 14.5h10v3H11z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/isleyis.css">
+<script defer src="../js/harita.js"></script>
+<script defer src="../js/kabuk.js"></script>
+<script defer src="../js/dil.js"></script>
+<script defer src="../js/yorumla.js"></script>
+<script defer src="../js/calistir.js"></script>
+<script defer src="../js/bilesen.js"></script>
+<script defer src="../js/konu/olay-dongusu.js"></script>
+</head>
+<body data-konu="olay-dongusu" data-kok="../">
+<noscript><p>Bu site JavaScript'i JavaScript ile anlatıyor. Örneklerin çalışması için tarayıcında JavaScript'i açman gerekiyor.</p></noscript>
+<main>
+<h1>Olay döngüsü ve üreteçler</h1>
+<p class="giris">JavaScript aynı anda tek iş yapar. Yine de sayaçlar işler, düğmeler tepki verir, ağdan veri gelir. Sırrı, işleri kuyruğa dizen ve her birini bitirmeden ötekine geçmeyen bir döngüdür.</p>
+
+<h2 id="kuyruk">İki kuyruk, tek çalışan</h2>
+<p class="benzetme">Tek gişeli bir banka. İşlemdeki müşterinin işi bitmeden kimse çağrılmaz. Yalnız, içerideki müşterinin “bir de şunu imzalayacaktım” dedikleri, dışarıdaki sıradan önce görülür.</p>
+<p>Zamanlayıcılar, tıklamalar ve ağ olayları <strong>görev kuyruğuna</strong> girer. Sonuçlanan promise'lerin devamı ise <strong>mikro görev kuyruğuna</strong>. Kural kısa: elindeki iş bitince önce bütün mikro görevleri boşalt, sonra bir tek görev al, sonra yeniden mikro görevlere bak.</p>
+<div class="alan genis" id="benzetim"><h3>Kuyruk benzetimi</h3></div>
+<p>Bu yüzden <code>setTimeout(f, 0)</code> “hemen” değil, “elindekiler bitince” demektir. Verdiğin süre de bir randevu değil alt sınırdır: önünde uzun bir iş varsa beklersin.</p>
+<div class="deney" data-ad="Randevu gecikti"><script type="text/plain">
+let t = Date.now();
+setTimeout(() => console.log("100 ms istemiştim:", Date.now() - t, "ms"), 100);
+
+while (Date.now() < t + 400) { /* meşgul */ }
+console.log("Meşguliyet bitti");
+</script></div>
+
+<h2 id="blok">Sayfa neden donar?</h2>
+<p>Ekranın çizilmesi de aynı gişede sıra bekler. Uzun bir hesap yaparsan sayaç durur, tıklamalar birikir. Aşağıda iki düğme aynı işi yapıyor: biri tek parça hâlinde, öteki küçük dilimlere bölüp araya nefes payı koyarak.</p>
+<div class="deney" data-tur="sayfa" data-ad="Bir saniyelik iş"><script type="text/plain" data-dil="html">
+<p>Sayaç: <b id="sayac">0</b></p>
+<button id="tek">Tek parça</button>
+<button id="dilim">Dilim dilim</button>
+<p id="not"></p>
+</script><script type="text/plain" data-dil="js">
+const sec = id => document.getElementById(id);
+let n = 0;
+setInterval(() => sec("sayac").textContent = ++n, 50);
+
+function mesgul(ms) {               // işlemciyi oyala
+  const son = performance.now() + ms;
+  while (performance.now() < son);
+}
+sec("tek").addEventListener("click", () => {
+  mesgul(1000);
+  sec("not").textContent = "Bitti. Sayaç takıldı, değil mi?";
+});
+sec("dilim").addEventListener("click", async () => {
+  for (let i = 0; i < 100; i++) {
+    mesgul(10);
+    await new Promise(coz => setTimeout(coz));   // sıradakilere yol ver
+  }
+  sec("not").textContent = "Bitti. Sayaç hiç durmadı.";
+});
+</script></div>
+<p>Gerçekten ağır hesaplar için <strong>işçi</strong> (Web Worker) var: ayrı bir gişe, ayrı bir bellek. Ana sayfayla ortak değişkenleri yoktur, mesajlaşırlar. Bu sitedeki “Çalıştır” düğmeleri kodunu bir işçide çalıştırır; sonsuz döngü yazdığında sayfanın donmaması bundandır.</p>
+
+<h2 id="uretec">Üreteçler: duraklayabilen fonksiyonlar</h2>
+<p><code>await</code>'in bir fonksiyonu ortasında durdurması büyü gibi görünür. Aynı beceri senin de elinde: <code>function*</code>. Çağırınca çalışmaz, bir <em>kumanda</em> verir. Kumandanın <code>next()</code> düğmesine her basışta bir sonraki <code>yield</code>'e kadar ilerler ve orada, değişkenleriyle birlikte donar.</p>
+<div class="alan genis" id="kumanda"><h3>Üreteç kumandası</h3></div>
+<p>Üreteçler yineleyici arayüzünü hazır sağlar, bu yüzden <code>for/of</code> ile gezilirler. Sonsuz bir diziyi bile tarif edebilirsin; yalnızca istediğin kadarı üretilir.</p>
+<div class="deney" data-ad="Sonsuz ama tembel"><script type="text/plain">
+function* asallar() {
+  let bulunan = [];
+  for (let n = 2; ; n++) {
+    if (bulunan.every(a => n % a !== 0)) {
+      bulunan.push(n);
+      yield n;
+    }
+  }
+}
+function* al(kac, kaynak) {
+  if (kac <= 0) return;
+  for (let x of kaynak) {
+    yield x;
+    if (--kac === 0) return;
+  }
+}
+console.log([...al(12, asallar())]);
+</script></div>
+<div class="deney" data-ad="Bir sınıfa yineleyici ver" data-gorev><div class="aciklama">Önceki bölümlerde yineleyiciyi elle yazmıştık. <code>Hafta</code> sınıfını üreteçle gezilebilir yap: <code>bas</code> gününden başlayıp yedi günü sırayla versin.</div>
+<script type="text/plain">
+class Hafta {
+  constructor(bas) { this.bas = bas; }
+  // *[Symbol.iterator]() { … }
+}
+Hafta.GUNLER = ["pzt", "sal", "çar", "per", "cum", "cmt", "paz"];
+
+try {
+  console.log([...new Hafta(5)].join(" "));
+} catch (e) {
+  console.log("Henüz gezilemiyor:", e.message);
+}
+</script>
+<script type="text/plain" data-dil="test">
+kontrol("Cumartesiden başlıyor", [...new Hafta(5)].join(" ") === "cmt paz pzt sal çar per cum");
+let h = new Hafta(0), a = [...h], b = [...h];
+kontrol("İki kez gezilebiliyor", a.length === 7 && b.length === 7);
+</script>
+<p class="ipucu">Yıldızlı metodun içinde sıradan bir <code>for</code> döngüsü ve <code>yield</code> yeter. Sarmak için <code>% 7</code>.</p>
+<script type="text/plain" data-dil="cozum">
+class Hafta {
+  constructor(bas) { this.bas = bas; }
+  *[Symbol.iterator]() {
+    for (let i = 0; i < 7; i++) yield Hafta.GUNLER[(this.bas + i) % 7];
+  }
+}
+Hafta.GUNLER = ["pzt", "sal", "çar", "per", "cum", "cmt", "paz"];
+</script></div>
+</main>
+</body>
+</html>

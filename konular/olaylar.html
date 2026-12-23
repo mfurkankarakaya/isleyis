@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olaylar | İşleyiş</title>
+<meta name="description" content="Tıklama nereden geçer, kim durdurur, ne sıklıkta dinlenir?">
+<meta name="theme-color" content="#182221">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23182221'/%3E%3Cpath d='M9 5H5.5v22h3.5M23 5h3.5v22h-3.5' fill='none' stroke='%23ebe8dc' stroke-width='2.5'/%3E%3Cpath d='M11 9h10v3H11zM11 20h10v3H11z' fill='%23b9c4bc'/%3E%3Cpath d='M11 14.5h10v3H11z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/isleyis.css">
+<script defer src="../js/harita.js"></script>
+<script defer src="../js/kabuk.js"></script>
+<script defer src="../js/dil.js"></script>
+<script defer src="../js/yorumla.js"></script>
+<script defer src="../js/calistir.js"></script>
+<script defer src="../js/bilesen.js"></script>
+<script defer src="../js/konu/olaylar.js"></script>
+</head>
+<body data-konu="olaylar" data-kok="../">
+<noscript><p>Bu site JavaScript'i JavaScript ile anlatıyor. Örneklerin çalışması için tarayıcında JavaScript'i açman gerekiyor.</p></noscript>
+<main>
+<h1>Olaylar</h1>
+<p class="giris">Kullanıcı ne zaman tıklar, bilemezsin. Sürekli “tıkladı mı?” diye sormak yerine numaranı bırakırsın: “tıklayınca şu fonksiyonu ara.” Tarayıcı programının neredeyse tamamı böyle bırakılmış numaralardan oluşur.</p>
+
+<h2 id="dinlemek">Dinleyici bağlamak</h2>
+<p><code>dugum.addEventListener("click", f)</code> üç şey söyler: nerede, neyi, kim karşılayacak. Fonksiyona bir <strong>olay nesnesi</strong> gelir; hangi tuş, hangi konum gibi ayrıntılar içindedir. Dinleyiciyi kaldırmak için <code>removeEventListener</code>'a <em>aynı</em> fonksiyonu vermelisin, bu yüzden kaldıracağın dinleyicilere ad ver.</p>
+<p>HTML'deki <code>onclick="…"</code> özniteliği de çalışır ama öğe başına tek dinleyiciye izin verir ve kodu belgeye karıştırır.</p>
+
+<h2 id="yayilim">Olay yol alır</h2>
+<p class="benzetme">Apartmanda bir kapı çalınınca ses önce bina girişinden duyulur, sonra merdivenden, sonra daireden. Dönüşte de aynı yoldan yankılanır.</p>
+<p>Bir düğmeye tıkladığında olay yalnızca düğmeye uğramaz. Pencereden düğmeye iner (<strong>yakalama</strong>), sonra düğmeden yukarı çıkar (<strong>kabarcıklanma</strong>). Dinleyiciler varsayılan olarak çıkışta çalışır. Aşağıdaki kutular gerçek; dinleyicileri de gerçek.</p>
+<div class="alan genis" id="yay"><h3>Olay yayılımı</h3></div>
+<p>Bu yol sayesinde yüz satırlık bir listeye yüz dinleyici bağlaman gerekmez. Listeye bir tane bağlar, <code>olay.target.closest("li")</code> ile hangi satır olduğunu sorarsın. Sonradan eklenen satırlar da kendiliğinden çalışır. Buna <strong>olay devri</strong> denir.</p>
+<div class="deney" data-tur="sayfa" data-ad="Tek dinleyiciyle liste"><script type="text/plain" data-dil="html">
+<ul id="liste">
+  <li>Süt <button>Sil</button></li>
+  <li>Ekmek <button>Sil</button></li>
+</ul>
+<button id="ekle">Satır ekle</button>
+</script><script type="text/plain" data-dil="js">
+const liste = document.querySelector("#liste");
+let no = 1;
+
+liste.addEventListener("click", olay => {
+  if (olay.target.tagName !== "BUTTON") return;
+  const satir = olay.target.closest("li");
+  console.log("Silinen:", satir.firstChild.data.trim());
+  satir.remove();
+});
+
+document.querySelector("#ekle").addEventListener("click", () => {
+  liste.insertAdjacentHTML("beforeend", `<li>Yeni ${no++} <button>Sil</button></li>`);
+});
+</script><script type="text/plain" data-dil="css">
+li { margin-bottom: 8px; }
+</script></div>
+
+<h2 id="varsayilan">Tarayıcının kendi işi</h2>
+<p>Bağlantı sayfayı değiştirir, form gönderilir, boşluk tuşu kaydırır. <code>olay.preventDefault()</code> bu varsayılan işi iptal eder. <code>stopPropagation()</code> ile karıştırma: biri tarayıcıyı, öteki üstteki dinleyicileri durdurur. Kullanıcının alışkanlıklarını (sağ tık, <kbd>Ctrl</kbd>+<kbd>F</kbd>, kaydırma) çok iyi bir nedenin yoksa elinden alma.</p>
+
+<h2 id="klavye">Klavye</h2>
+<p><code>keydown</code> tuş basılı kaldıkça yinelenir, <code>keyup</code> bırakınca bir kez gelir. <code>olay.key</code> üretilen karakteri, <code>olay.code</code> tuşun yerini söyler. Türkçe Q klavyede <code>key</code> ile <code>code</code>'un ayrıştığı tuşları dene.</p>
+<div class="alan" id="tus"><h3>Tuş okuyucu</h3></div>
+<p>Yazı alanında ne yazıldığını öğrenmek için tuşları değil <code>input</code> olayını dinle. Dokunmatik klavyeler, yapıştırma ve sesle yazma tuş olayı üretmeyebilir.</p>
+
+<h2 id="isaretci">Fare, parmak, kalem</h2>
+<p>Eskiden fare ve dokunma ayrı ayrı dinlenirdi. Bugün ikisini birden <strong>işaretçi olayları</strong> karşılar: <code>pointerdown</code>, <code>pointermove</code>, <code>pointerup</code>. Sürükleme yazarken iki ayrıntıyı unutma: <code>setPointerCapture</code> ile parmak öğenin dışına taşsa da olayları almayı sürdürürsün; CSS'te <code>touch-action: none</code> ile tarayıcının o hareketi kaydırma sanmasını önlersin.</p>
+<div class="deney" data-tur="sayfa" data-ad="Çizim tahtası"><script type="text/plain" data-dil="html">
+<canvas width="600" height="220"></canvas>
+</script><script type="text/plain" data-dil="css">
+canvas { touch-action: none; border-radius: 8px; cursor: crosshair; }
+</script><script type="text/plain" data-dil="js">
+const tuval = document.querySelector("canvas"), c = tuval.getContext("2d");
+c.strokeStyle = "#f3d27a";
+c.lineCap = "round";
+const son = new Map();                    // her parmağın son yeri
+
+function yer(o) {
+  const k = tuval.getBoundingClientRect();
+  return [(o.clientX - k.left) * tuval.width / k.width,
+          (o.clientY - k.top) * tuval.height / k.height];
+}
+tuval.addEventListener("pointerdown", o => {
+  tuval.setPointerCapture(o.pointerId);
+  son.set(o.pointerId, yer(o));
+});
+tuval.addEventListener("pointermove", o => {
+  if (!son.has(o.pointerId)) return;      // düğmeye basılı değil
+  const [x, y] = yer(o);
+  c.lineWidth = 2 + 8 * (o.pressure || 0.5);
+  c.beginPath();
+  c.moveTo(...son.get(o.pointerId));
+  c.lineTo(x, y);
+  c.stroke();
+  son.set(o.pointerId, [x, y]);
+});
+for (let ad of ["pointerup", "pointercancel"])
+  tuval.addEventListener(ad, o => son.delete(o.pointerId));
+</script></div>
+
+<h2 id="siklik">Çok sık gelen olaylar</h2>
+<p>İşaretçi, kaydırma ve yazma olayları saniyede onlarca kez gelir. Her birinde ağır iş yaparsan sayfa takılır. İki ilaç var. <strong>Seyreltme</strong> (throttle): en fazla şu sıklıkta çalış. <strong>Bekletme</strong> (debounce): ortalık durulunca bir kez çalış. Arama kutusu bekletmeyi, konum göstergesi seyreltmeyi sever.</p>
+<div class="alan genis" id="sik"><h3>Aynı hareket, üç yorum</h3><p>Alanın üstünde parmağını ya da fareyi gezdir, sonra dur.</p></div>
+<div class="deney" data-ad="Bekletici yaz" data-gorev><div class="aciklama"><code>beklet(f, ms)</code>, son çağrıdan <code>ms</code> süre geçince <code>f</code>'yi <em>son argümanlarla</em> bir kez çalıştıran bir fonksiyon döndürsün.</div>
+<script type="text/plain">
+function beklet(f, ms) {
+  return (...args) => setTimeout(() => f(...args), ms);
+}
+
+const ara = beklet(m => console.log("Aranıyor:", m), 100);
+ara("k"); ara("ka"); ara("kan"); ara("kanun");
+</script>
+<script type="text/plain" data-dil="test">
+const bekle = ms => new Promise(c => setTimeout(c, ms));
+let gelen = [], g = beklet(x => gelen.push(x), 40);
+g(1); g(2); g(3);
+kontrol("Hemen çalışmıyor", gelen.length === 0);
+await bekle(90);
+kontrol("Bir kez, son değerle", gelen.join() === "3");
+g(4); await bekle(90);
+kontrol("Sonra yeniden kullanılabiliyor", gelen.join() === "3,4");
+</script>
+<p class="ipucu">Her çağrıda önceki zamanlayıcıyı <code>clearTimeout</code> ile iptal et. Zamanlayıcının kimliği kapanışta dursun.</p>
+<script type="text/plain" data-dil="cozum">
+function beklet(f, ms) {
+  let saat;
+  return (...args) => {
+    clearTimeout(saat);
+    saat = setTimeout(() => f(...args), ms);
+  };
+}
+</script></div>
+<div class="tuzak"><h3>Kaydırmayı dinleyip kaydırma</h3><p>Bir öğe ekrana girince iş yapmak istiyorsan <code>scroll</code> olayında konum ölçmek yerine <code>IntersectionObserver</code> kullan; daha ucuzdur. Sayfayı kullanıcının yerine kaydırmaktan da kaçın, nerede olduğunu kaybeder.</p></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Düzenli ifadeler | İşleyiş</title>
+<meta name="description" content="Metnin içinde desen aramak ve eşleyicinin adımlarını izlemek.">
+<meta name="theme-color" content="#182221">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23182221'/%3E%3Cpath d='M9 5H5.5v22h3.5M23 5h3.5v22h-3.5' fill='none' stroke='%23ebe8dc' stroke-width='2.5'/%3E%3Cpath d='M11 9h10v3H11zM11 20h10v3H11z' fill='%23b9c4bc'/%3E%3Cpath d='M11 14.5h10v3H11z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/isleyis.css">
+<script defer src="../js/harita.js"></script>
+<script defer src="../js/kabuk.js"></script>
+<script defer src="../js/dil.js"></script>
+<script defer src="../js/yorumla.js"></script>
+<script defer src="../js/calistir.js"></script>
+<script defer src="../js/bilesen.js"></script>
+<script defer src="../js/konu/regex.js"></script>
+</head>
+<body data-konu="regex" data-kok="../">
+<noscript><p>Bu site JavaScript'i JavaScript ile anlatıyor. Örneklerin çalışması için tarayıcında JavaScript'i açman gerekiyor.</p></noscript>
+<main>
+<h1>Düzenli ifadeler</h1>
+<p class="giris">Düzenli ifade, metin içinde aranan biçimin kısa bir tarifidir: “iki rakam, sonra nokta, sonra iki rakam”. Yazımı çirkindir, okuması zordur, ama küçük metin işlerinde eline su dökecek araç azdır.</p>
+
+<div class="alan genis" id="tezgah"><h2>Desen tezgâhı</h2></div>
+
+<h2 id="parcalar">Desenin parçaları</h2>
+<div class="tablo-kap"><table>
+<tr><th>Yazım</th><th>Anlamı</th></tr>
+<tr><td><code>[abc]</code> <code>[a-f0-9]</code> <code>[^abc]</code></td><td>Kümeden bir karakter, aralıktan bir karakter, küme dışından bir karakter</td></tr>
+<tr><td><code>\d</code> <code>\s</code> <code>.</code></td><td>Rakam, boşluk türleri, satır sonu dışında herhangi bir karakter</td></tr>
+<tr><td><code>\p{L}</code></td><td>Herhangi bir dilin harfi (<code>u</code> bayrağı gerekir)</td></tr>
+<tr><td><code>x+</code> <code>x*</code> <code>x?</code> <code>x{2,4}</code></td><td>Bir ya da çok, sıfır ya da çok, varsa bir, ikiyle dört arası</td></tr>
+<tr><td><code>(ab)+</code> <code>(?:ab)</code></td><td>Grupla ve yakala, yakalamadan grupla</td></tr>
+<tr><td><code>a|b</code></td><td>Ya a ya b</td></tr>
+<tr><td><code>^</code> <code>$</code> <code>\b</code></td><td>Başlangıç, son, sözcük sınırı</td></tr>
+<tr><td><code>(?=x)</code> <code>(?!x)</code></td><td>Devamında x var mı / yok mu diye bakar ama ilerlemez</td></tr></table></div>
+<p>Bayraklar sona yazılır: <code>i</code> büyük küçük harfi ayırmaz, <code>g</code> hepsini bulur, <code>m</code> ^ ve $'ı satır satır çalıştırır, <code>u</code> Unicode'u doğru okur.</p>
+<div class="tuzak"><h3>\w Türkçe bilmez</h3><p><code>\w</code> yalnızca İngiliz alfabesini, rakamları ve <code>_</code>'yi tanır. <code>"şarkı".match(/\w+/)[0]</code> sonucu <code>"ark"</code> olur. <code>\b</code> de aynı tanımı kullandığı için ş, ğ, ı harflerinin yanında yanlış sınır görür. Türkçe metinde <code>/[\p{L}\p{N}]+/gu</code> kullan.</p></div>
+
+<h2 id="kullanim">Desenle ne yapılır?</h2>
+<div class="deney" data-ad="Dört temel iş"><script type="text/plain">
+let metin = "Prova 05.03.2027, konser 12.06.2027";
+let tarih = /(\d{2})\.(\d{2})\.(\d{4})/;
+
+console.log(tarih.test(metin));                 // var mı?
+let [hepsi, gun, ay, yil] = metin.match(tarih); // ilkini parçala
+console.log(hepsi, "|", gun, ay, yil);
+
+for (let e of metin.matchAll(/(\d{2})\.(\d{2})\.(\d{4})/g)) {
+  console.log(e.index, e[0]);                   // hepsini gez
+}
+console.log(metin.replace(/(\d{2})\.(\d{2})\.(\d{4})/g, "$3-$2-$1"));
+</script></div>
+<p>Grupları sırayla saymak yerine adlandırabilirsin: <code>(?&lt;gun>\d{2})</code> yazar, <code>e.groups.gun</code> diye okursun. <code>replace</code>'in ikinci argümanı fonksiyon da olabilir; her eşleşme için çağrılır, döndürdüğü metin yerine geçer.</p>
+<div class="deney" data-ad="Tarifi ikiye katla"><script type="text/plain">
+let tarif = "2 yumurta, 150 gram un, 1 bardak süt";
+let iki = tarif.replace(/(\d+)( \p{L}+)/gu, (_, n, birim) => n * 2 + birim);
+console.log(iki);
+</script></div>
+
+<h2 id="motor">Eşleyici nasıl arar?</h2>
+<p>Motor, deseni soldan sağa bir yol gibi izler. Bir yol ayrımında tercihini yapar, tıkanırsa son ayrıma <strong>geri döner</strong> ve ötekini dener. <code>+</code> ve <code>*</code> açgözlüdür: önce alabildiği kadar alır, sonra gerekirse teker teker bırakır. Arkasına <code>?</code> koyarsan tembelleşir; önce en azını alır.</p>
+<div class="alan genis" id="iz"><h3>Eşleyicinin ayak izleri</h3></div>
+<h3>Patlayan desenler</h3>
+<p>İç içe tekrarlar, aynı metni sayısız biçimde bölmeye izin verir. <code>/^(a+)+b$/</code> deseni sonunda b olmayan bir metinle karşılaşınca bütün bölünmeleri tek tek dener. Her fazladan harf işi ikiye katlar.</p>
+<div class="alan" id="patla"></div>
+<p>Kullanıcıdan gelen metni böyle bir desenle sınarsan, otuz harflik bir metin sayfanı ya da sunucunu kilitleyebilir. Kural: tekrar edilen bir grubun içinde aynı karakteri eşleyen ikinci bir tekrar olmasın. Burada <code>/^a+b$/</code> aynı işi tek geçişte yapar.</p>
+
+<h2 id="ayar">Küçük bir ayar dosyası okumak</h2>
+<p>Desenler satır satır ilerleyen biçimlerde rahattır. Aşağıdaki okuyucu bölüm başlıklarını, <code>ad = değer</code> satırlarını ve <code>#</code> ile başlayan yorumları tanır; geri kalanı açık bir hatayla reddeder. Desenlerin iki ucundaki <code>^</code> ve <code>$</code> olmasa “neredeyse doğru” satırlar da sessizce geçerdi.</p>
+<div class="deney" data-ad="Ayar okuyucu"><script type="text/plain">
+function ayarOku(metin) {
+  let kok = {}, bolum = kok, e;
+  metin.split(/\r?\n/).forEach((satir, i) => {
+    if (/^\s*(#.*)?$/.test(satir)) return;
+    if (e = satir.match(/^\[([\p{L}\p{N} ]+)\]$/u)) bolum = kok[e[1]] = {};
+    else if (e = satir.match(/^([\p{L}\p{N}]+)\s*=\s*(.*)$/u)) bolum[e[1]] = e[2];
+    else throw new Error(`${i + 1}. satır anlaşılamadı: ${satir}`);
+  });
+  return kok;
+}
+
+console.log(ayarOku(`# sahne ayarları
+ışık = loş
+
+[ses]
+seviye = 70
+mikrofon = açık`));
+</script></div>
+
+<h2 id="tarih">Desen tarihi bulur, hesabı bilmez</h2>
+<p>Metinden “05.03.2027”yi çıkardın diyelim. Eski <code>Date</code> sınıfında aylar 0'dan başlar: <code>new Date(2027, 2, 5)</code> 5 Mart'tır. Üstelik saat dilimiyle birlikte gelir ve yerinde değiştirilebilir. Yerine geçen <code>Temporal</code>'da aylar 1'den başlar, “yalnızca gün” için ayrı bir tür vardır ve değerler değişmez.</p>
+<div class="deney" data-ad="Konsere kaç gün var?" data-gerek="Temporal"><script type="text/plain">
+let [, gun, ay, yil] = "Konser: 12.06.2027".match(/(\d{2})\.(\d{2})\.(\d{4})/);
+
+let konser = Temporal.PlainDate.from({ year: +yil, month: +ay, day: +gun });
+let prova = Temporal.PlainDate.from("2027-03-05");
+console.log(prova.until(konser).days, "gün");
+console.log(konser.subtract({ weeks: 1 }).toString());
+console.log(konser.toLocaleString("tr", { dateStyle: "full" }));
+</script></div>
+<aside class="bugun"><p>Temporal, Aralık 2026'da çıkan Safari 27.3 ile büyük tarayıcıların hepsine gelmiş oldu (Chrome 144, Firefox 139). Eski bir tahtada bulunmaz; orada <code>Date</code> ile devam edersin.</p></aside>
+
+<h2 id="alistirma">Şimdi sen</h2>
+<div class="deney" data-ad="Plaka denetimi" data-gorev><div class="aciklama">Türkiye plakası: 01–81 arası il kodu, bir boşluk, 1–3 büyük harf, bir boşluk, 2–4 rakam. Deseni sıkılaştır.</div>
+<script type="text/plain">
+const plaka = /\d\d [A-Z]+ \d+/;
+
+console.log(plaka.test("44 AB 123"), plaka.test("99 AB 123"));
+</script>
+<script type="text/plain" data-dil="test">
+kontrol("44 AB 123, 01 A 1234, 81 ABC 99 geçerli", ["44 AB 123", "01 A 1234", "81 ABC 99"].every(p => plaka.test(p)));
+kontrol("00, 82 ve 99 il kodu değil", ["00 AB 123", "82 AB 123", "99 AB 123"].every(p => !plaka.test(p)));
+kontrol("Harf sayısı 1-3", !plaka.test("44 ABCD 12") && !plaka.test("44  123"));
+kontrol("Başında ve sonunda fazlalık yok", !plaka.test("x44 AB 123") && !plaka.test("44 AB 12345"));
+</script>
+<p class="ipucu">01–81'i üç seçeneğe böl: 01–09, 10–79 ve 80–81.</p>
+<script type="text/plain" data-dil="cozum">
+const plaka = /^(0[1-9]|[1-7]\d|8[01]) [A-Z]{1,3} \d{2,4}$/;
+</script></div>
+<div class="deney" data-ad="Düz tırnakları kıvır" data-gorev><div class="aciklama">Konuşmaları saran düz tırnakları <code>“</code> ve <code>”</code> yap. Kesme işaretlerine dokunma: <code>Ali'nin</code> aynı kalmalı.</div>
+<script type="text/plain">
+let metin = `'Geliyorum,' dedi Ali'nin annesi. 'Bekle.'`;
+
+function kivir(m) {
+  return m.replace(/'/g, "“");
+}
+console.log(kivir(metin));
+</script>
+<script type="text/plain" data-dil="test">
+kontrol("Örnek cümle", kivir(`'Geliyorum,' dedi Ali'nin annesi. 'Bekle.'`) === "“Geliyorum,” dedi Ali'nin annesi. “Bekle.”");
+kontrol("Türkçe harf yanında kesme", kivir("Işı'ya sordu: 'Şu mu?'") === "Işı'ya sordu: “Şu mu?”");
+</script>
+<p class="ipucu">Kesme işaretinin iki yanında da harf vardır. Açılış tırnağından önce harf ya da noktalama, kapanıştan sonra harf gelmez. İki ayrı <code>replace</code> yazabilirsin; başlangıçta <code>^</code>'i unutma.</p>
+<script type="text/plain" data-dil="cozum">
+function kivir(m) {
+  return m
+    .replace(/(^|\s)'/g, "$1“")
+    .replace(/'(?!\p{L})/gu, "”");
+}
+</script></div>
+<aside class="bugun"><p>Kullanıcıdan gelen metni desene katarken özel işaretleri etkisizleştirmek gerekir. ES2025 bunun için <code>RegExp.escape(metin)</code> getirdi; eskilerde <code>metin.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")</code> aynı işi görür.</p></aside>
+</main>
+</body>
+</html>

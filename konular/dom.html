@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOM: belge ağacı | İşleyiş</title>
+<meta name="description" content="Sayfayı bir ağaç olarak okumak ve değiştirmek.">
+<meta name="theme-color" content="#182221">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23182221'/%3E%3Cpath d='M9 5H5.5v22h3.5M23 5h3.5v22h-3.5' fill='none' stroke='%23ebe8dc' stroke-width='2.5'/%3E%3Cpath d='M11 9h10v3H11zM11 20h10v3H11z' fill='%23b9c4bc'/%3E%3Cpath d='M11 14.5h10v3H11z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/isleyis.css">
+<script defer src="../js/harita.js"></script>
+<script defer src="../js/kabuk.js"></script>
+<script defer src="../js/dil.js"></script>
+<script defer src="../js/yorumla.js"></script>
+<script defer src="../js/calistir.js"></script>
+<script defer src="../js/bilesen.js"></script>
+<script defer src="../js/konu/dom.js"></script>
+</head>
+<body data-konu="dom" data-kok="../">
+<noscript><p>Bu site JavaScript'i JavaScript ile anlatıyor. Örneklerin çalışması için tarayıcında JavaScript'i açman gerekiyor.</p></noscript>
+<main>
+<h1>DOM: belge ağacı</h1>
+<p class="giris">Tarayıcı HTML'i okuduktan sonra metni bir kenara koyar, elinde bir ağaç tutar. Adı DOM, yani belge nesne modeli. Ağaca JavaScript'ten dokunduğun anda ekran değişir.</p>
+
+<div class="alan genis" id="agac"><h2>Canlı DOM ağacı</h2><p>Soldaki HTML'i değiştir. Sağda bir düğüme dokun, sonra oklarla ağaçta gez ya da bir seçiciyle ara.</p></div>
+
+<h2 id="gezmek">Ağaçta gezmek</h2>
+<p>Her düğüm komşularını tanır: <code>parentNode</code>, <code>childNodes</code>, <code>firstChild</code>, <code>nextSibling</code>… Yalnız dikkat: etiketler arasındaki boşluklar ve satır sonları da birer <strong>metin düğümüdür</strong>. “İlk çocuk” çoğunlukla beklediğin öğe değil, bir boşluktur. Yalnızca öğelerle ilgileniyorsan <code>children</code>, <code>firstElementChild</code>, <code>nextElementSibling</code> kullan.</p>
+<p>Adım adım gezmek kırılgandır; sayfaya bir öğe eklenince yol değişir. Bunun yerine <strong>seçiciyle</strong> ara. <code>querySelector</code> ilk eşleşeni ya da <code>null</code>, <code>querySelectorAll</code> hepsini verir.</p>
+<div class="tuzak"><h3>Canlı liste, donuk liste</h3><p><code>querySelectorAll</code> sana o anın fotoğrafını verir. <code>getElementsByClassName</code> ve <code>childNodes</code> ise canlıdır: sen öğe sildikçe liste kısalır. Canlı listeyi baştan sona gezerken eleman silersen birini atlarsın. Önce <code>Array.from(liste)</code> ile kopyala.</p></div>
+
+<h2 id="degistirmek">Ağacı değiştirmek</h2>
+<p>Yeni düğüm <code>document.createElement</code> ile oluşur ama bir ebeveyne eklenene dek ekranda görünmez. Bir düğüm aynı anda tek yerde bulunabilir; başka yere eklersen eski yerinden <em>taşınır</em>. Küçük bir yardımcı bu işi epey kısaltır:</p>
+<div class="deney" data-tur="sayfa" data-ad="Öğe yapan yardımcı"><script type="text/plain" data-dil="html">
+<ul id="liste"></ul>
+<button id="cevir">Son sıradakini başa taşı</button>
+</script><script type="text/plain" data-dil="js">
+function oge(ad, ozellikler, ...cocuklar) {
+  const d = Object.assign(document.createElement(ad), ozellikler);
+  d.append(...cocuklar);            // metin de düğüm de olur
+  return d;
+}
+
+const liste = document.querySelector("#liste");
+for (let calgi of ["ud", "kanun", "ney"]) {
+  liste.append(oge("li", {}, oge("strong", {}, calgi), " çalınıyor"));
+}
+
+document.querySelector("#cevir").addEventListener("click", () => {
+  liste.prepend(liste.lastElementChild);   // kopya değil, taşıma
+});
+</script><script type="text/plain" data-dil="css">
+strong { color: #f3d27a; }
+</script></div>
+<p>HTML'deki özniteliklerin çoğu aynı adlı özellik olarak da vardır: <code>a.href</code>, <code>img.alt</code>. <code>class</code> sözcüğü dilde ayrılmış olduğundan <code>className</code> ve daha kullanışlısı <code>classList.add / remove / toggle</code> kullanılır. Kendi verini <code>data-</code> ile saklarsın: <code>data-perde="la"</code>, JavaScript'te <code>oge.dataset.perde</code>.</p>
+
+<h2 id="bicem">Biçem ve basamaklama</h2>
+<p>Tek bir öğenin biçemini <code>oge.style.color = "tomato"</code> ile değiştirebilirsin. Daha temizi, biçemi CSS'te bir sınıfa yazıp JavaScript'te yalnızca sınıfı takıp çıkarmaktır. Birden çok kural aynı öğeye uyarsa daha <em>özgül</em> olan kazanır: kimlik (<code>#ana</code>) sınıftan (<code>.not</code>), sınıf etiketten (<code>p</code>) ağırdır. Eşitlikte sonra yazılan geçerli olur.</p>
+
+<h2 id="yerlesim">Ölçmenin bedeli</h2>
+<p>Tarayıcı, sen ağacı değiştirdikçe sayfayı hemen yeniden yerleştirmez; biriktirir. Ama <code>offsetWidth</code> ya da <code>getBoundingClientRect()</code> gibi bir ölçü istediğinde doğru cevap verebilmek için hesabı o an yapmak zorunda kalır. Döngüde bir yaz, bir ölç dersen hesabı her turda yaptırırsın.</p>
+<div class="deney" data-tur="sayfa" data-ad="Yaz-ölç-yaz-ölç"><script type="text/plain" data-dil="html">
+<button id="dene">İki yöntemi ölç</button>
+<div id="kutu"></div>
+</script><script type="text/plain" data-dil="js">
+const kutu = document.querySelector("#kutu");
+function sure(ad, is) {
+  kutu.textContent = "";
+  const t = performance.now();
+  is();
+  console.log(ad, (performance.now() - t).toFixed(1), "ms");
+}
+document.querySelector("#dene").addEventListener("click", () => {
+  sure("Her turda ölçerek:", () => {
+    while (kutu.offsetWidth < 600 && kutu.childNodes.length < 1500)
+      kutu.append("x");                       // yaz, ölç, yaz, ölç…
+  });
+  sure("Bir kez ölçerek:  ", () => {
+    kutu.append("xxxxx");
+    const harf = kutu.offsetWidth / 5;
+    kutu.textContent = "x".repeat(Math.ceil(600 / harf));
+  });
+});
+</script><script type="text/plain" data-dil="css">
+#kutu { display: inline-block; white-space: nowrap; font-size: 8px; max-width: 100%; overflow: hidden; }
+</script></div>
+
+<h2 id="canlandirma">Canlandırma</h2>
+<p>Bir şeyi hareket ettirmek, konumunu saniyede altmış kez biraz değiştirmektir. <code>requestAnimationFrame(f)</code>, ekran yenilenmeden hemen önce <code>f</code>'yi çağırır ve ona zamanı verir. Hareketi “her karede 2 piksel” diye değil, <em>geçen süreyle</em> hesapla; yoksa hızlı ekranda hızlı, yavaşta yavaş gider.</p>
+<div class="alan genis" id="yorunge"><h3>Çember üzerinde bir nokta</h3><p><code>Math.cos(açı)</code> yatay, <code>Math.sin(açı)</code> dikey konumu verir. Açı radyandır; tam tur 2π.</p></div>
+
+<h2 id="alistirma">Şimdi sen</h2>
+<div class="deney" data-tur="sayfa" data-gorev data-ad="Veriden tablo"><div class="aciklama"><code>tabloYap(veri)</code>, nesne dizisinden bir <code>&lt;table></code> döndürsün. Başlıklar ilk nesnenin anahtarlarından gelsin, sayı olan hücreler sağa yaslansın.</div>
+<script type="text/plain" data-dil="html">
+<div id="yer"></div>
+</script><script type="text/plain" data-dil="css">
+table { border-collapse: collapse; }
+td, th { padding: 6px 14px; border-bottom: 1px solid #5d7573; text-align: left; }
+</script><script type="text/plain" data-dil="js">
+const daglar = [
+  { ad: "Ağrı", yukseklik: 5137, il: "Ağrı" },
+  { ad: "Erciyes", yukseklik: 3917, il: "Kayseri" },
+  { ad: "Kaçkar", yukseklik: 3932, il: "Rize" }
+];
+
+function tabloYap(veri) {
+  const tablo = document.createElement("table");
+  return tablo;
+}
+
+document.querySelector("#yer").append(tabloYap(daglar));
+</script><script type="text/plain" data-dil="test">
+const t = tabloYap([{ a: "x", b: 2 }, { a: "<b>y</b>", b: 30 }]);
+kontrol("Bir başlık, iki veri satırı", t.querySelectorAll("tr").length === 3);
+kontrol("Başlıklar anahtarlardan", [...t.querySelectorAll("th")].map(h => h.textContent).join() === "a,b");
+kontrol("Hücreler doğru", [...t.querySelectorAll("td")].map(h => h.textContent).join() === "x,2,<b>y</b>,30");
+kontrol("Sayılar sağa yaslı, metin değil", (h => h[1].style.textAlign === "right" && h[0].style.textAlign !== "right")(t.querySelectorAll("td")));
+</script>
+<p class="ipucu"><code>Object.keys(veri[0])</code> sütunları verir. Hücreye <code>textContent</code> ile yaz; üçüncü kontrol, HTML içeren metnin etikete dönüşmediğine bakıyor.</p>
+<script type="text/plain" data-dil="cozum">
+function tabloYap(veri) {
+  const tablo = document.createElement("table");
+  const sutunlar = Object.keys(veri[0]);
+  function satir(etiket, degerler) {
+    const tr = document.createElement("tr");
+    for (let d of degerler) {
+      const h = document.createElement(etiket);
+      h.textContent = d;
+      if (typeof d === "number") h.style.textAlign = "right";
+      tr.append(h);
+    }
+    tablo.append(tr);
+  }
+  satir("th", sutunlar);
+  for (let o of veri) satir("td", sutunlar.map(s => o[s]));
+  return tablo;
+}
+document.querySelector("#yer").append(tabloYap([{ ad: "Ağrı", yukseklik: 5137 }]));
+</script></div>
+</main>
+</body>
+</html>

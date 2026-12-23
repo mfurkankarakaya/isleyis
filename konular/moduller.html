@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modüller | İşleyiş</title>
+<meta name="description" content="Programı parçalara bölmek, parçaların birbirine ne söz verdiğini belirlemek.">
+<meta name="theme-color" content="#182221">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23182221'/%3E%3Cpath d='M9 5H5.5v22h3.5M23 5h3.5v22h-3.5' fill='none' stroke='%23ebe8dc' stroke-width='2.5'/%3E%3Cpath d='M11 9h10v3H11zM11 20h10v3H11z' fill='%23b9c4bc'/%3E%3Cpath d='M11 14.5h10v3H11z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/isleyis.css">
+<script defer src="../js/harita.js"></script>
+<script defer src="../js/kabuk.js"></script>
+<script defer src="../js/dil.js"></script>
+<script defer src="../js/yorumla.js"></script>
+<script defer src="../js/calistir.js"></script>
+<script defer src="../js/bilesen.js"></script>
+<script defer src="../js/konu/moduller.js"></script>
+</head>
+<body data-konu="moduller" data-kok="../">
+<noscript><p>Bu site JavaScript'i JavaScript ile anlatıyor. Örneklerin çalışması için tarayıcında JavaScript'i açman gerekiyor.</p></noscript>
+<main>
+<h1>Modüller</h1>
+<p class="giris">Küçük program tek dosyada mutludur. Büyüyünce her parça her parçaya dokunur ve bir yeri çekince başka bir yer sökülür. Modül, parçanın etrafına duvar örmek ve kapıları saymaktır: neye ihtiyacım var, dışarıya ne veriyorum?</p>
+
+<h2 id="es">ES modülleri</h2>
+<p>Her dosya bir modüldür. Dosyanın içindeki adlar dışarıdan görünmez; görünmesini istediklerini <code>export</code> edersin, başka dosyadan gerekenleri <code>import</code> ile alırsın.</p>
+<div class="iki genis">
+<pre><code>// nota.js
+const ADLAR = ["do", "re", "mi", "fa",
+               "sol", "la", "si"];
+
+export function notaAdi(i) {
+  return ADLAR[i % 7];
+}
+export const NOTA_SAYISI = 7;
+
+export default ADLAR;</code></pre>
+<pre><code>// ana.js
+import { notaAdi } from "./nota.js";
+import adlar from "./nota.js";
+import * as nota from "./nota.js";
+
+console.log(notaAdi(9));       // "mi"
+console.log(adlar.length);     // 7
+console.log(nota.NOTA_SAYISI); // 7</code></pre></div>
+<p>İçe aktarılan şey bir kopya değil, canlı bir bağdır: modül değişkeninin değerini değiştirirse sen de yenisini görürsün, ama dışarıdan sen değiştiremezsin. İçe aktarmalar kod çalışmadan önce çözülür; bu yüzden dosyanın başında durur, <code>if</code> içine yazılmaz. Koşula bağlı yüklemek için <code>await import("./agir.js")</code> var.</p>
+<div class="tuzak"><h3>Çift tıklayınca neden çalışmıyor?</h3>
+<p>Tarayıcı, <code>type="module"</code> betiklerini ağ kurallarıyla yükler. <code>file://</code> ile açılan sayfada her dosya ayrı bir köken sayıldığı için modül yüklemesi engellenir. Geliştirirken küçük bir yerel sunucu açman gerekir. İşleyiş'in kendisi de bu yüzden klasik betiklerle yazıldı.</p></div>
+
+<h2 id="yukleyici">Bir modül yükleyici nasıl çalışır?</h2>
+<p>Dilin kendi modülleri gelmeden önce Node.js topluluğu CommonJS'i kullanıyordu; hâlâ yaygındır. Fikri şaşırtıcı ölçüde basittir: dosyanın metnini bir fonksiyonun içine sar, ona <code>require</code> ve <code>exports</code> ver, sonucu sakla.</p>
+<pre><code>function require(ad) {
+  if (!(ad in hazir)) {
+    const modul = hazir[ad] = { exports: {} };
+    const sar = new Function("require", "exports", "module", dosyalar[ad]);
+    sar(require, modul.exports, modul);
+  }
+  return hazir[ad].exports;
+}</code></pre>
+<p>Fonksiyona sarmak iki iş görür: dosyanın değişkenlerini yerel yapar ve gerekenleri dışarıdan verir. <code>hazir</code> ise aynı dosyanın iki kez çalışmasını önler. Aşağıda bu yükleyicinin gerçek hâli var. Üç dosyayı da değiştirebilirsin.</p>
+<div class="alan genis" id="yukle"><h3>Üç dosyalık yükleyici</h3></div>
+
+<h2 id="paket">Paketler</h2>
+<p>Bir modülü projeler arasında kopyalamak, hatayı da kopyalamaktır. <strong>Paket</strong>, sürüm numarası olan ve bağımlılıklarını bildiren bir modül kümesidir. NPM bunların deposu ve kurma aracıdır. Bir paketi almadan önce üç şeye bak: lisansı ne, en son ne zaman güncellenmiş, kendisi kaç pakete bağlı?</p>
+<p>Büyük projelerde kaynak kodla çalışan kod aynı olmayabilir. <strong>Paketleyici</strong> yüzlerce dosyayı birkaç dosyada toplar, <strong>küçültücü</strong> boşlukları ve uzun adları kısaltır. TypeScript gibi türevler de bu aşamada JavaScript'e çevrilir.</p>
+
+<h2 id="tasarim">İyi modül neye benzer?</h2>
+<ul>
+<li><strong>Tahmin edilir.</strong> Benzer bir hazır işlev varsa onun alışkanlığını izler. <code>JSON</code>'ı bilen biri <code>ayar.parse</code> ve <code>ayar.stringify</code>'ı da bilir.</li>
+<li><strong>Tek işe odaklanır.</strong> Metni ayar nesnesine çeviren modül, dosyayı da kendisi okumaya kalkarsa tarayıcıda işe yaramaz.</li>
+<li><strong>Sade veriyle konuşur.</strong> Dizi ve düz nesne alıp verirse başka modüllerle kolayca birleşir. Dizi yetiyorsa dizi kullan.</li>
+<li><strong>Durumu az tutar.</strong> Hesaplayan fonksiyonlar, kendi içinde durum saklayanlardan daha çok yerde kullanılır.</li></ul>
+<div class="deney" data-ad="Modülden önce ne yapıyorduk?" data-adim><div class="aciklama">Hemen çağrılan fonksiyon, kapanışla gizlilik sağlar. Eski kodlarda bu kalıbı çok görürsün; İşleyiş'in dosyaları da böyle başlar.</div><script type="text/plain">
+const Metronom = (function () {
+  let vurus = 0;              // dışarıdan görünmez
+  function sonraki() {
+    vurus = vurus % 4 + 1;
+    return vurus === 1 ? "TIK" : "tak";
+  }
+  return { sonraki };         // tek kapı
+})();
+
+console.log(Metronom.sonraki(), Metronom.sonraki());
+console.log(Metronom.vurus);
+</script></div>
+<aside class="bugun"><p>Node.js artık <code>require</code> ile ES modüllerini de yükleyebiliyor, iki dünya arasındaki duvar epey inceldi. JSON dosyaları da içe aktarılabiliyor: <code>import ayar from "./ayar.json" with { type: "json" }</code> (ES2025). Yeni bir projeye başlıyorsan ES modülleri kullan.</p></aside>
+</main>
+</body>
+</html>

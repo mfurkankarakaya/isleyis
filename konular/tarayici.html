@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tarayıcı ve web | İşleyiş</title>
+<meta name="description" content="Bir adres yazılınca olanlar, HTML ve betiklerin yüklenme sırası.">
+<meta name="theme-color" content="#182221">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23182221'/%3E%3Cpath d='M9 5H5.5v22h3.5M23 5h3.5v22h-3.5' fill='none' stroke='%23ebe8dc' stroke-width='2.5'/%3E%3Cpath d='M11 9h10v3H11zM11 20h10v3H11z' fill='%23b9c4bc'/%3E%3Cpath d='M11 14.5h10v3H11z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/isleyis.css">
+<script defer src="../js/harita.js"></script>
+<script defer src="../js/kabuk.js"></script>
+<script defer src="../js/dil.js"></script>
+<script defer src="../js/yorumla.js"></script>
+<script defer src="../js/calistir.js"></script>
+<script defer src="../js/bilesen.js"></script>
+<script defer src="../js/konu/tarayici.js"></script>
+</head>
+<body data-konu="tarayici" data-kok="../">
+<noscript><p>Bu site JavaScript'i JavaScript ile anlatıyor. Örneklerin çalışması için tarayıcında JavaScript'i açman gerekiyor.</p></noscript>
+<main>
+<h1>Tarayıcı ve web</h1>
+<p class="giris">Bir adres yazıp Enter'a basıyorsun, bir saniye sonra sayfa karşında. O bir saniyede dünyanın öbür ucuyla konuşuldu, bir metin ağaca çevrildi, ağaç boyandı. JavaScript bu hikâyenin sonlarında sahneye çıkar.</p>
+
+<div class="alan genis" id="url"><h2>URL anatomisi</h2><p><label for="url-giris">Adresi değiştir; tarayıcının onu nasıl parçaladığını gör.</label></p></div>
+
+<h2 id="yol">Bir saniyelik yolculuk</h2>
+<p>İnternet, bilgisayarların birbirine bit gönderdiği ağın adıdır. <strong>Web</strong> ise onun üstünde çalışan bir anlaşmadır: adresler (URL), konuşma kuralı (HTTP) ve belge biçimi (HTML). E-posta da aynı ağı kullanır ama web değildir.</p>
+<div class="alan genis" id="yolculuk"><h3>Enter'dan sonra</h3></div>
+
+<h2 id="html">HTML: bağışlayıcı bir dil</h2>
+<p>HTML, metnin içine yerleştirilen etiketlerle yapıyı anlatır: bu bir başlık, bu bir paragraf, bu bir bağlantı. Yazım yanlışına hata vermez. Eksik etiketi tamamlar, yanlış yerde duranı taşır ve her durumda bir ağaç üretir. Aşağıya bozuk HTML yaz, tarayıcının ne anladığını oku.</p>
+<div class="alan genis" id="onar"><h3>Tarayıcı ne anladı?</h3></div>
+<p>Özel işaretler kodla yazılır: <code>&amp;lt;</code> küçüktür, <code>&amp;amp;</code> ve işareti. Kullanıcının yazdığı metni HTML içine doğrudan yapıştırırsan, metnin içindeki etiketler de çalışır. Buna XSS denir ve web'in en yaygın güvenlik açıklarından biridir. Metni <code>innerHTML</code> ile değil <code>textContent</code> ile ekle.</p>
+
+<h2 id="betik">Betik ne zaman çalışır?</h2>
+<p>Tarayıcı HTML'i yukarıdan aşağıya okur. Sade bir <code>&lt;script src></code> görünce okumayı bırakır, dosyayı indirir, çalıştırır, sonra devam eder. İki küçük sözcük bu bekleyişi değiştirir.</p>
+<div class="alan genis" id="sira"><h3>Üç yükleme biçimi</h3></div>
+<p>Kural kolay: sayfanın öğeleriyle çalışan betiklerine <code>defer</code> yaz. Sıraları korunur ve belge hazır olunca çalışırlar. <code>async</code>, kimseye bağlı olmayan betikler içindir; hangisi önce inerse o önce çalışır. <code>type="module"</code> olanlar zaten ertelenir.</p>
+<div class="deney" data-tur="sayfa" data-ad="Öğe henüz yokken" data-beklenen="hata" data-ilk="html"><div class="aciklama">İlk betik, düğmeden önce çalışıyor. Hatayı oku, sonra betiği düğmenin altına taşı.</div><script type="text/plain" data-dil="html">
+<script>
+  try {
+    document.querySelector("#dug").textContent = "Merhaba";
+  } catch (e) { window.ilkHata = e; }
+<\/script>
+
+<button id="dug">…</button>
+</script><script type="text/plain" data-dil="js">
+if (window.ilkHata) throw window.ilkHata;
+console.log("Düğme bulundu.");
+</script></div>
+
+<h2 id="kum">Kum havuzu</h2>
+<p>Tanımadığın sitelerin kodunu her gün çalıştırıyorsun. Bunun güvenli olması için tarayıcı betiğin elini kolunu bağlar: dosyalarına bakamaz, başka sekmelere dokunamaz, başka sitelerin cevaplarını okuyamaz. Bu sınırın birimi <strong>köken</strong>dir: şema, ad ve kapı üçlüsü. Bu sitenin örnek kutuları da bir kum havuzunda çalışır; oradan sayfanın geri kalanına ulaşamazsın.</p>
+
+<h2 id="uyum">Eski tarayıcıyla barışık yazmak</h2>
+<p>1990'larda her tarayıcı kendi yolundan gidiyordu, aynı sayfa üç yerde üç türlü görünüyordu. Bugün ortak standartlar var; sorun artık <em>farklılık</em> değil <em>yaş</em>. Yıllardır güncellenmeyen bir akıllı tahta, dünkü özelliği tanımaz.</p>
+<ul><li><strong>Özelliğe sor, tarayıcıya sorma:</strong> <code>if ("clipboard" in navigator)</code>.</li>
+<li><strong>Yazım yenilikleri affetmez.</strong> Olmayan bir işlevi sınayabilirsin; ama tanınmayan bir yazım dosyanın tamamını çalışmaz hâle getirir.</li>
+<li><strong>Tabanını yaz.</strong> İşleyiş'in tabanı Chrome 88 ve Firefox 89. Bu yüzden kendi kodunda <code>#özel</code> alanlar ya da <code>at()</code> kullanmıyor.</li></ul>
+<aside class="bugun"><p>Bir özelliğin büyük tarayıcıların hepsine ne zaman geldiğini “Baseline” etiketi özetliyor. MDN sayfalarının tepesinde görürsün: “yeni” demek hepsinde var ama taze, “yaygın” demek en az iki buçuk yıldır hepsinde var.</p></aside>
+</main>
+</body>
+</html>

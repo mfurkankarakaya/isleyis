@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proje: Beceri paylaşımı | İşleyiş</title>
+<meta name="description" content="İki tarayıcı, bir sunucu ve anında haberleşme.">
+<meta name="theme-color" content="#182221">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23182221'/%3E%3Cpath d='M9 5H5.5v22h3.5M23 5h3.5v22h-3.5' fill='none' stroke='%23ebe8dc' stroke-width='2.5'/%3E%3Cpath d='M11 9h10v3H11zM11 20h10v3H11z' fill='%23b9c4bc'/%3E%3Cpath d='M11 14.5h10v3H11z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/isleyis.css">
+<script defer src="../js/harita.js"></script>
+<script defer src="../js/kabuk.js"></script>
+<script defer src="../js/dil.js"></script>
+<script defer src="../js/yorumla.js"></script>
+<script defer src="../js/calistir.js"></script>
+<script defer src="../js/bilesen.js"></script>
+<script defer src="../js/konu/paylasim.js"></script>
+</head>
+<body data-konu="paylasim" data-kok="../">
+<noscript><p>Bu site JavaScript'i JavaScript ile anlatıyor. Örneklerin çalışması için tarayıcında JavaScript'i açman gerekiyor.</p></noscript>
+<main>
+<h1>Proje: Beceri paylaşımı</h1>
+<p class="giris">Bir grup insan birbirine bildiğini öğretmek istiyor. Kim neyi anlatacak? Son projemizde sunucuyla tarayıcıyı bir araya getiriyoruz: biri öneri ekleyince ötekinin ekranında anında beliriyor.</p>
+
+<div class="alan genis" id="sahne"><h2>Uzun yoklama sahnesi</h2><p>Solda Elif'in, sağda Can'ın tarayıcısı. Birinde bir şey yap, ortadaki sunucuyu ve aşağıdaki konuşmayı izle.</p></div>
+
+<h2 id="sorun">Sunucu neden kendisi aramıyor?</h2>
+<p>HTTP'de konuşmayı hep tarayıcı başlatır. Sunucunun “bak yeni bir şey oldu” diyebileceği bir kapı yoktur. Her saniye sormak ise hem ağı yorar hem geç haber verir.</p>
+<p class="benzetme">Fırına “ekmek çıktı mı?” diye her dakika telefon etmek yerine, bir kez arar ve hattı açık bırakırsın: “Çıkınca söyle, bekliyorum.”</p>
+<p><strong>Uzun yoklama</strong> tam olarak bu. Tarayıcı sorar, yeni bir şey yoksa sunucu cevabı <em>geciktirir</em>. Değişiklik olunca cevap verir, tarayıcı da hemen yeniden sorar. Uzun süre hiçbir şey olmazsa sunucu “değişen yok” (304) der ki bağlantı ölü sayılmasın.</p>
+<p>Kimin neyi bildiğini anlamak için bir sürüm numarası kullanılıyor. HTTP'nin hazır iki başlığı bu işe biçilmiş kaftan:</p>
+<pre><code data-dil="duz">GET /api/sunumlar HTTP/1.1
+If-None-Match: "4"        ← elimdeki sürüm 4
+Prefer: wait=90           ← yenisi yoksa 90 saniye beklerim
+
+        … süre geçer …
+
+HTTP/1.1 200 OK
+ETag: "5"                 ← yeni sürüm 5
+[{ "baslik": "Ud akordu", … }]</code></pre>
+
+<h2 id="arayuz">Önce sözleşme</h2>
+<p>Sunucuyu ve istemciyi yazmadan önce aralarındaki dili kararlaştırdık. Sunum bir kaynaktır, adresi başlığıdır:</p>
+<div class="tablo-kap"><table><tr><th>İstek</th><th>Anlamı</th></tr>
+<tr><td><code>GET /api/sunumlar</code></td><td>Hepsi, gerekirse bekleyerek</td></tr>
+<tr><td><code>PUT /api/sunumlar/Ud%20akordu</code></td><td>Öner ya da değiştir</td></tr>
+<tr><td><code>DELETE /api/sunumlar/Ud%20akordu</code></td><td>Kaldır</td></tr>
+<tr><td><code>POST /api/sunumlar/Ud%20akordu/yorumlar</code></td><td>Yorum ekle</td></tr></table></div>
+<p>PUT aynı isteği iki kez alsa da sonuç değişmez; ağ kesilip istek yinelenirse aynı sunum iki kez eklenmez. POST'ta bu güvence yoktur: yorum iki kez gelirse iki yorum olur.</p>
+
+<h2 id="sunucu">Bekletmenin kodu</h2>
+<p>Bekletmek şaşırtıcı ölçüde kısa. Cevabı gönderecek fonksiyonu hemen çağırmak yerine bir kümeye koyarız. Değişiklik olunca kümedekilerin hepsini çağırırız. Kapanış, hangi yanıtın kime ait olduğunu bizim yerimize hatırlar.</p>
+<div class="deney" data-ad="Bekletmenin özü"><script type="text/plain">
+let surum = 0, bekleyenler = new Set();
+
+function sor(bilinen, sureMs) {
+  if (bilinen !== surum) return Promise.resolve({ kod: 200, surum });
+  return new Promise(coz => {
+    const uyandir = () => { bitir(); coz({ kod: 200, surum }); };
+    const saat = setTimeout(() => { bitir(); coz({ kod: 304 }); }, sureMs);
+    const bitir = () => { clearTimeout(saat); bekleyenler.delete(uyandir); };
+    bekleyenler.add(uyandir);
+  });
+}
+function degisti() {
+  surum++;
+  for (let uyandir of bekleyenler) uyandir();
+}
+
+sor(0, 1000).then(y => console.log("Elif:", y));   // değişiklikte uyanacak
+sor(0, 200).then(y => console.log("Can: ", y));    // sabrı kısa
+setTimeout(degisti, 500);
+</script></div>
+
+<h2 id="istemci">İstemci</h2>
+<p>İstemci, piksel editöründeki düzeni kullanıyor: durum gelir, ekran ona uyar. Yoklama döngüsü, içinde <code>await</code> olan sonsuz bir <code>for</code>; bekleme sırasında sayfa donmadığı için bunda bir sakınca yok. Bağlantı koparsa bir saniye bekleyip yeniden deniyor.</p>
+<pre><code>async function yokla(ciz) {
+  let etiket = null;
+  for (;;) {
+    try {
+      const y = await fetch("api/sunumlar", {
+        headers: etiket ? { "If-None-Match": etiket, Prefer: "wait=90" } : {}
+      });
+      if (y.status === 304) continue;          // değişen yok, yine sor
+      etiket = y.headers.get("ETag");
+      ciz(await y.json());
+    } catch (e) {
+      etiket = null;
+      await bekle(1000);                       // sunucu kapalı olabilir
+    }
+  }
+}</code></pre>
+<div class="tuzak"><h3>Yarım kalan yorum</h3><p>Her değişiklikte listeyi silip baştan kurmak kolaydır ama başkası bir şey ekleyince senin yazmakta olduğun yorum da silinir. Örnek projede kartlar başlığa göre saklanıp yeniden kullanılıyor; yalnızca değişenler yenileniyor.</p></div>
+
+<h2 id="calistir">Gerçeğini çalıştır</h2>
+<p>Projenin tamamı <code>ornek-projeler/beceri-paylasim</code> klasöründe. Node dışında bir şey gerekmiyor.</p>
+<pre><code data-dil="duz">cd ornek-projeler/beceri-paylasim
+node sunucu.mjs</code></pre>
+<p>Tarayıcıda <code>http://localhost:8000</code> adresini iki sekmede aç. Sunumlar <code>sunumlar.json</code> dosyasına yazılır, sunucuyu kapatıp açınca kaybolmaz. Örnekte giriş ve parola yok: aynı ağdaki herkes her şeyi silebilir. İnternete açmadan önce bunu eklemen gerekir.</p>
+<h3>Geliştirmek istersen</h3>
+<ul><li>Aynı başlıkla PUT gelince eskisinin üstüne yazılıyor ve yorumlar gidiyor. Bunu 409 ile reddet ya da yorumları koru.</li>
+<li>Sunumlara tarih ekle, geçmiş olanları solgun göster.</li>
+<li>Tek dinleyiciyle bütün kartların düğmelerini karşıla (olay devri).</li></ul>
+<aside class="bugun"><p>Sürekli açık hat için iki hazır yol daha var. <code>EventSource</code> sunucudan tarayıcıya tek yönlü olay akışıdır, kopunca kendisi bağlanır. <code>WebSocket</code> iki yönlüdür; oyun ve sohbet gibi sık konuşan uygulamalara uyar. Seyrek değişen bir liste için uzun yoklama hâlâ gayet yeterli.</p></aside>
+</main>
+</body>
+</html>

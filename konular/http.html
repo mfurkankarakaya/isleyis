@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP ve formlar | İşleyiş</title>
+<meta name="description" content="İstek ve yanıtın dili, form alanları, tarayıcıda saklama.">
+<meta name="theme-color" content="#182221">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23182221'/%3E%3Cpath d='M9 5H5.5v22h3.5M23 5h3.5v22h-3.5' fill='none' stroke='%23ebe8dc' stroke-width='2.5'/%3E%3Cpath d='M11 9h10v3H11zM11 20h10v3H11z' fill='%23b9c4bc'/%3E%3Cpath d='M11 14.5h10v3H11z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/isleyis.css">
+<script defer src="../js/harita.js"></script>
+<script defer src="../js/kabuk.js"></script>
+<script defer src="../js/dil.js"></script>
+<script defer src="../js/yorumla.js"></script>
+<script defer src="../js/calistir.js"></script>
+<script defer src="../js/bilesen.js"></script>
+<script defer src="../js/konu/http.js"></script>
+</head>
+<body data-konu="http" data-kok="../">
+<noscript><p>Bu site JavaScript'i JavaScript ile anlatıyor. Örneklerin çalışması için tarayıcında JavaScript'i açman gerekiyor.</p></noscript>
+<main>
+<h1>HTTP ve formlar</h1>
+<p class="giris">Tarayıcı ile sunucu mektuplaşır. Biri “şunu istiyorum” yazar, öteki “al” ya da “yok” der. Mektubun biçimi otuz yıldır neredeyse aynı ve gözle okunabilecek kadar sade.</p>
+
+<h2 id="istek">İstek ve yanıt</h2>
+<p>İsteğin ilk satırında bir <strong>yöntem</strong> ve bir yol var. <code>GET</code> okur, <code>POST</code> yeni bir şey ekler, <code>PUT</code> belli bir adresteki kaynağı yazar, <code>DELETE</code> siler. Sonra başlıklar, bir boş satır ve varsa gövde gelir. Aşağıdaki sunucu sahte, tarayıcının içinde yaşıyor; ama kuralları gerçek.</p>
+<div class="alan genis" id="atolye"><h3>İstek atölyesi</h3></div>
+<p>Yanıtın ilk rakamı sonucu özetler: 2 başardım, 3 başka yere bak, 4 <em>sen</em> hatalısın, 5 <em>ben</em> hatalıyım. Başlıklar ise iki tarafın anlaşma alanıdır: <code>Accept</code> ile hangi biçimi istediğini söylersin, sunucu <code>Content-Type</code> ile ne gönderdiğini.</p>
+<p>GET bir şeyi değiştirmemelidir. Tarayıcı, önbellek ya da arama motoru GET'i kendiliğinden yineleyebilir. “/sil?id=5” adresini GET ile çalıştırırsan bir gün hiç kimse tıklamadan bir şeyler silinir.</p>
+
+<h2 id="fetch">fetch</h2>
+<p>JavaScript'ten istek göndermenin yolu <code>fetch</code>'tir. Promise döndürür. İki aşaması olduğuna dikkat et: önce başlıklar gelir (<code>yanit</code>), gövde sonra okunur (<code>await yanit.json()</code>). Bir de sürprizi var: 404 ve 500 <em>hata sayılmaz</em>, promise yine yerine gelir. Yalnızca ağa hiç ulaşılamazsa reddeder.</p>
+<div class="deney" data-ad="Bütün hâlleri düşünmek"><div class="aciklama">Sayfa <code>file://</code> ile açıldığı için gerçek ağa çıkmıyoruz; ilk satırlar küçük bir taklit kuruyor. Kalanı gerçek hayattakiyle aynı.</div><script type="text/plain">
+const depo = { "/sarki/1": { ad: "Gece Vapuru" } };
+async function fetch(yol) {               // taklit
+  if (yol === "/kopuk") throw new TypeError("Failed to fetch");
+  const v = depo[yol];
+  return new Response(JSON.stringify(v ?? null), { status: v ? 200 : 404 });
+}
+
+async function sarkiGetir(yol) {
+  try {
+    const yanit = await fetch(yol);
+    if (!yanit.ok) return `Sunucu ${yanit.status} dedi`;   // unutulan satır
+    const sarki = await yanit.json();
+    return "Çalıyor: " + sarki.ad;
+  } catch (e) {
+    return "Ağa ulaşılamadı";
+  }
+}
+console.log(await sarkiGetir("/sarki/1"));
+console.log(await sarkiGetir("/sarki/99"));
+console.log(await sarkiGetir("/kopuk"));
+</script></div>
+<h3>Neden başka sitenin verisini okuyamıyorum?</h3>
+<p>Tarayıcı, bir kökenden gelen betiğin başka kökenin cevabını okumasını engeller. Yoksa girdiğin her site, bankandaki oturumunla senin adına hesap hareketlerini çekebilirdi. Karşı sunucu isterse <code>Access-Control-Allow-Origin</code> başlığıyla izin verir; buna <strong>CORS</strong> denir. Engeli koyan tarayıcıdır, izni veren karşı sunucudur. Kendi kodunda aşamazsın.</p>
+<p><strong>HTTPS</strong>, aynı mektubu mühürlü zarfa koyar. Yoldaki kafe ağı ya da servis sağlayıcı içeriği okuyamaz, değiştiremez ve karşındakinin gerçekten o site olduğundan emin olursun.</p>
+
+<h2 id="formlar">Formlar</h2>
+<p>Form, JavaScript'ten önce vardı ve tek başına da çalışır: alanların <code>name</code> ve <code>value</code> çiftlerini paketleyip gönderir. Betik yazıyorsan <code>submit</code> olayını dinle, düğmenin tıklanmasını değil; kullanıcı Enter'a da basabilir. Alanlarla oyna, tarayıcının gönderecekleri altta.</p>
+<div class="alan genis" id="form"><h3>Zarfın içi</h3></div>
+<ul>
+<li>İşaretsiz kutular hiç gönderilmez. Adı (<code>name</code>) olmayan alan da öyle.</li>
+<li>Her alana <code>&lt;label></code> ver. Dokunma alanı büyür, ekran okuyucu alanın ne olduğunu söyler.</li>
+<li><code>required</code>, <code>type="email"</code>, <code>pattern</code> gibi hazır denetimler işin çoğunu yapar. Yine de sunucuda yeniden denetle; formu atlayıp doğrudan istek göndermek çocuk oyuncağıdır.</li>
+<li>Metin alanında <code>input</code> her değişiklikte, <code>change</code> alandan çıkınca gelir.</li></ul>
+<div class="deney" data-tur="sayfa" data-ad="Dosyayı sunucusuz okumak"><div class="aciklama">Seçilen dosya bilgisayarından çıkmaz; tarayıcı içinde okunur.</div><script type="text/plain" data-dil="html">
+<label>Bir metin dosyası seç: <input type="file" accept=".txt,.csv,.json,.js"></label>
+<pre id="bas"></pre>
+</script><script type="text/plain" data-dil="js">
+document.querySelector("input").addEventListener("change", async olay => {
+  const dosya = olay.target.files[0];
+  if (!dosya) return;
+  const metin = await dosya.text();
+  document.querySelector("#bas").textContent = metin.slice(0, 300);
+  console.log(dosya.name, dosya.size, "bayt,", metin.split("\n").length, "satır");
+});
+</script></div>
+
+<h2 id="saklama">Tarayıcıda saklamak</h2>
+<p><code>localStorage</code>, sekme kapansa da silinmeyen küçük bir sözlüktür. Yalnızca metin tutar; nesneyi JSON'a çevirirsin. Her kökenin çekmecesi ayrıdır. İki tuzağı var: gizli kipte ya da kısıtlı ortamda hata fırlatabilir ve kullanıcı istediği an silebilir. Önemli verinin tek kopyası orada durmamalı.</p>
+<div class="deney" data-tur="sayfa" data-ad="Unutmayan not defteri" data-gorev><div class="aciklama"><code>yukle()</code> bozuk ya da boş depoda patlıyor. Depoda anlamsız bir şey varsa boş liste döndürsün. (Bu kutuda depolama, sayfa yenilenene kadar yaşayan bir taklittir.)</div><script type="text/plain" data-dil="html">
+<form><label>Not <input name="not" autocomplete="off"></label> <button>Ekle</button></form>
+<ul></ul>
+</script><script type="text/plain" data-dil="js">
+const ANAHTAR = "notlar";
+
+function yukle() {
+  return JSON.parse(localStorage.getItem(ANAHTAR));
+}
+function kaydet(liste) {
+  localStorage.setItem(ANAHTAR, JSON.stringify(liste));
+}
+
+const form = document.querySelector("form"), ul = document.querySelector("ul");
+function ciz() {
+  ul.textContent = "";
+  ul.append(...(yukle() || []).map(n =>
+    Object.assign(document.createElement("li"), { textContent: n })));
+}
+form.addEventListener("submit", olay => {
+  olay.preventDefault();
+  if (form.elements.not.value) kaydet([...(yukle() || []), form.elements.not.value]);
+  form.reset();
+  ciz();
+});
+ciz();
+</script><script type="text/plain" data-dil="test">
+localStorage.removeItem("notlar");
+kontrol("Boş depo → boş liste", () => JSON.stringify(yukle()) === "[]");
+localStorage.setItem("notlar", "{bozuk");
+kontrol("Bozuk JSON → boş liste", () => JSON.stringify(yukle()) === "[]");
+localStorage.setItem("notlar", '{"a":1}');
+kontrol("Dizi olmayan veri → boş liste", () => JSON.stringify(yukle()) === "[]");
+kaydet(["çay al"]);
+kontrol("Kaydedilen geri geliyor", () => yukle()[0] === "çay al");
+</script>
+<p class="ipucu"><code>JSON.parse(null)</code> sonucu <code>null</code>'dur, hata değil. Bozuk metin için <code>try</code>, tür için <code>Array.isArray</code> gerekir.</p>
+<script type="text/plain" data-dil="cozum">
+const ANAHTAR = "notlar";
+function yukle() {
+  try {
+    const v = JSON.parse(localStorage.getItem(ANAHTAR));
+    return Array.isArray(v) ? v : [];
+  } catch (e) {
+    return [];
+  }
+}
+function kaydet(liste) {
+  localStorage.setItem(ANAHTAR, JSON.stringify(liste));
+}
+</script></div>
+</main>
+</body>
+</html>

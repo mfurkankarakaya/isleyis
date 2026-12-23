@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hatalar ve ayıklama | İşleyiş</title>
+<meta name="description" content="Hatayı aramak bir yöntem işidir; istisnalar da bir kaçış yolu.">
+<meta name="theme-color" content="#182221">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23182221'/%3E%3Cpath d='M9 5H5.5v22h3.5M23 5h3.5v22h-3.5' fill='none' stroke='%23ebe8dc' stroke-width='2.5'/%3E%3Cpath d='M11 9h10v3H11zM11 20h10v3H11z' fill='%23b9c4bc'/%3E%3Cpath d='M11 14.5h10v3H11z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/isleyis.css">
+<script defer src="../js/harita.js"></script>
+<script defer src="../js/kabuk.js"></script>
+<script defer src="../js/dil.js"></script>
+<script defer src="../js/yorumla.js"></script>
+<script defer src="../js/calistir.js"></script>
+<script defer src="../js/bilesen.js"></script>
+</head>
+<body data-konu="hatalar" data-kok="../">
+<noscript><p>Bu site JavaScript'i JavaScript ile anlatıyor. Örneklerin çalışması için tarayıcında JavaScript'i açman gerekiyor.</p></noscript>
+<main>
+<h1>Hatalar ve ayıklama</h1>
+<p class="giris">İki ayrı sorun var. Biri senin yazdığın yanlış; onu bulup düzeltirsin. Öteki dış dünyanın sürprizi: bozuk giriş, kopan ağ. Onu önleyemezsin ama hazırlıklı olabilirsin.</p>
+
+<h2 id="kati">Dil sana yardım etsin</h2>
+<p>JavaScript gevşektir, birçok yanlışa ses çıkarmaz. <code>"use strict"</code> bu sessizliğin bir bölümünü kaldırır. Modüllerde ve sınıf gövdelerinde zaten açıktır, düz betiklerde dosyanın ilk satırına yazarsın.</p>
+<div class="deney" data-ad="Sessiz yanlış"><div class="aciklama">Önce böyle çalıştır: yazım hatası fark edilmiyor. Sonra ilk satırdaki <code>//</code>'yi sil.</div><script type="text/plain">
+// "use strict";
+function ortalama(notlar) {
+  let toplam = 0;
+  for (let n of notlar) topIam = toplam + n;  // l yerine büyük I
+  return toplam / notlar.length;
+}
+console.log(ortalama([70, 90]));
+</script></div>
+<p>Türler de iyi bir düşünme aracıdır. JavaScript denetlemese bile fonksiyonun ne alıp ne verdiğini yoruma yazmak (<code>// (number[]) → number</code>) karışıklığı azaltır. Bunu bir programa denetletmek istersen TypeScript var.</p>
+
+<h2 id="yontem">Hata aramanın yöntemi</h2>
+<p class="benzetme">İyi tamirci parçaları rastgele değiştirmez. Önce arızayı yineler, sonra ölçü aletini hattın ortasına koyar.</p>
+<ol>
+<li><strong>Yinele.</strong> Hatayı her seferinde çıkaran en küçük girdiyi bul.</li>
+<li><strong>Tahmin et.</strong> Ne olduğunu sandığını bir cümleyle söyle.</li>
+<li><strong>Ölç.</strong> Tahmini doğrulayacak ya da çürütecek tek bir <code>console.log</code> koy veya adımlayıcıyı aç.</li>
+<li><strong>Ortadan böl.</strong> Değer burada doğru mu? Doğruysa hata aşağıda, değilse yukarıda.</li>
+<li><strong>Düzelt ve sınama yaz.</strong> Aynı hata bir daha gelirse seni sınama uyarsın.</li>
+</ol>
+<div class="deney" data-ad="Birinci dosya: bozuk saat" data-gorev data-adim><div class="aciklama"><code>sureYaz(3725)</code> sonucu <code>"1:02:05"</code> olmalı ama kilometrelerce rakam geliyor. Rastgele değiştirmeden önce adımla: <code>sn</code> hangi turda beklediğin değerden sapıyor?</div>
+<script type="text/plain">
+function sureYaz(sn) {
+  let parcalar = [];
+  while (sn >= 1) {
+    parcalar.unshift(String(sn % 60).padStart(2, "0"));
+    sn = sn / 60;
+  }
+  return parcalar.join(":").replace(/^0/, "") || "0";
+}
+console.log(sureYaz(3725));
+</script>
+<script type="text/plain" data-dil="test">
+kontrol("3725 → 1:02:05", sureYaz(3725) === "1:02:05");
+kontrol("90 → 1:30", sureYaz(90) === "1:30");
+kontrol("0 → 0", sureYaz(0) === "0");
+</script>
+<p class="ipucu">3725 / 60 = 62.08… Bir sonraki basamağa geçerken kesirli kısma ihtiyacın var mı?</p>
+<script type="text/plain" data-dil="cozum">
+function sureYaz(sn) {
+  let parcalar = [];
+  while (sn >= 1) {
+    parcalar.unshift(String(sn % 60).padStart(2, "0"));
+    sn = Math.floor(sn / 60);
+  }
+  return parcalar.join(":").replace(/^0/, "") || "0";
+}
+</script></div>
+<div class="deney" data-ad="İkinci dosya: kaybolan öğrenci" data-gorev><div class="aciklama">Her öğrenciyi bir gruba atıyor ama listeden biri hep eksik. Üstelik hata mesajı da yok.</div>
+<script type="text/plain">
+function grupla(adlar, boy) {
+  let gruplar = [];
+  for (let i = 0; i < adlar.length - 1; i += boy) {
+    gruplar.push(adlar.slice(i, i + boy));
+  }
+  return gruplar;
+}
+console.log(grupla(["Ali", "Banu", "Cem", "Derya", "Efe"], 2));
+</script>
+<script type="text/plain" data-dil="test">
+let ay = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+kontrol("5 kişi, ikişerli: herkes var", ay(grupla([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]]));
+kontrol("Tek kişi", ay(grupla(["a"], 3), [["a"]]));
+kontrol("Boş liste", ay(grupla([], 3), []));
+</script>
+<p class="ipucu">En küçük bozuk girdiyi bul: tek kişilik liste ne veriyor? Döngünün koşulu kaç kez doğru oluyor?</p>
+<script type="text/plain" data-dil="cozum">
+function grupla(adlar, boy) {
+  let gruplar = [];
+  for (let i = 0; i < adlar.length; i += boy) {
+    gruplar.push(adlar.slice(i, i + boy));
+  }
+  return gruplar;
+}
+</script></div>
+<div class="deney" data-ad="Üçüncü dosya: kendiliğinden değişen menü" data-gorev><div class="aciklama">İndirim gününü hesaplayınca asıl menü de ucuzluyor. Suçlu satırda bir yazım hatası yok; davranışını yanlış bildiğimiz bir metot var.</div>
+<script type="text/plain">
+const menu = [{ ad: "çorba", fiyat: 60 }, { ad: "pilav", fiyat: 80 }];
+
+function indirimli(liste, oran) {
+  let yeni = liste.slice();
+  for (let yemek of yeni) yemek.fiyat *= 1 - oran;
+  return yeni;
+}
+console.log(indirimli(menu, 0.5));
+console.log(menu);
+</script>
+<script type="text/plain" data-dil="test">
+const m = [{ ad: "a", fiyat: 100 }];
+const y = indirimli(m, 0.25);
+kontrol("İndirim uygulanmış", y[0].fiyat === 75 && y[0].ad === "a");
+kontrol("Asıl menü aynı", m[0].fiyat === 100);
+</script>
+<p class="ipucu"><code>slice</code> diziyi kopyalar, içindeki nesneleri değil. “Nesneler ve diziler” sayfasındaki okları hatırla.</p>
+<script type="text/plain" data-dil="cozum">
+function indirimli(liste, oran) {
+  return liste.map(y => ({ ...y, fiyat: y.fiyat * (1 - oran) }));
+}
+</script></div>
+<p>Tarayıcının geliştirici araçlarında (<kbd>F12</kbd>) satır numarasına tıklayıp <strong>kesme noktası</strong> koyabilirsin. Program orada durur, değişkenlere bakar, adım adım ilerlersin. Koda <code>debugger;</code> yazmak da aynı işi görür.</p>
+
+<h2 id="istisna">İstisnalar: acil çıkış</h2>
+<p>Bir fonksiyon işini yapamayacaksa iki yolu var. Özel bir değer döndürebilir (<code>null</code> gibi); o zaman çağıran her yerde bunu denetlemen gerekir. Ya da <code>throw</code> ile istisna fırlatır: yığındaki bütün fonksiyonlar bırakılır ve en yakın <code>catch</code>'e atlanır. Aradakilerin haberi bile olmaz.</p>
+<div class="adimlayici" data-ad="Yığından atlayış"><div class="aciklama"><code>fırlat</code> satırından sonra yığının bir anda nasıl boşaldığını izle.</div><script type="text/plain">
+function sayiOku(metin) {
+  let n = Number(metin);
+  if (Number.isNaN(n)) throw new Error("Sayı değil: " + metin);
+  return n;
+}
+function kareAl(metin) {
+  let n = sayiOku(metin);
+  return n * n;
+}
+try {
+  console.log(kareAl("7"));
+  console.log(kareAl("yedi"));
+  console.log("buraya hiç gelinmez");
+} catch (hata) {
+  console.log("Sorun:", hata.message);
+}
+</script></div>
+
+<h3>finally: arkanı topla</h3>
+<p>İstisna işin ortasında gelirse yarım kalmış bir durum bırakabilir: para bir hesaptan çıkmış ama ötekine girmemiş. <code>finally</code> bloğu, iş ister bitsin ister patlasın, mutlaka çalışır. Daha iyisi ise yan etkileri sona bırakmaktır: önce tüm hesabı yap, sonra tek hamlede uygula.</p>
+<div class="deney" data-ad="Açık kalan mikrofon" data-gorev data-adim><div class="aciklama"><code>kayitta(is)</code> mikrofonu açıp <code>is</code>'i çalıştırıyor. Prova yarıda kesilirse mikrofon açık kalıyor! <em>Her koşulda</em> kapansın; ama önceden zaten açıksa açık bırakılsın.</div>
+<script type="text/plain">
+const mikrofon = { acik: false, bant: [] };
+
+function kayitta(is) {
+  mikrofon.acik = true;
+  is(mikrofon.bant);
+  mikrofon.acik = false;
+}
+
+kayitta(bant => bant.push("nakarat"));
+console.log(mikrofon);
+</script>
+<script type="text/plain" data-dil="test">
+mikrofon.acik = false;
+let cikti = null;
+try { kayitta(() => { throw new Error("tel koptu"); }); } catch (e) { cikti = e.message; }
+kontrol("Hata yutulmuyor, dışarı çıkıyor", cikti === "tel koptu");
+kontrol("Hatadan sonra mikrofon kapalı", mikrofon.acik === false);
+mikrofon.acik = true; kayitta(() => {});
+kontrol("Önceden açıksa açık kalıyor", mikrofon.acik === true);
+</script>
+<p class="ipucu"><code>try { … } finally { … }</code>, <code>catch</code> olmadan da yazılabilir. Baştaki durumu bir değişkende sakla.</p>
+<script type="text/plain" data-dil="cozum">
+const mikrofon = { acik: false, bant: [] };
+
+function kayitta(is) {
+  let onceki = mikrofon.acik;
+  mikrofon.acik = true;
+  try {
+    return is(mikrofon.bant);
+  } finally {
+    mikrofon.acik = onceki;
+  }
+}
+</script></div>
+
+<h2 id="secici">Yalnızca beklediğini yakala</h2>
+<p><code>catch</code> ayrım yapmaz, senin yazım hatanı da yakalar. Yakaladığın her şeyi “kullanıcı yanlış yazdı” sayarsan gerçek hatayı gömmüş olursun. Çözüm: beklediğin sorun için kendi hata sınıfını tanımla, tanımadığını geri fırlat.</p>
+<div class="deney" data-ad="Tanımadığın hatayı geri fırlat" data-beklenen="hata"><div class="aciklama">Son satırdaki hata yakalanmıyor, iyi ki de öyle: gerçek bir programlama yanlışı.</div><script type="text/plain">
+class GirdiHatasi extends Error {}
+
+function yonOku(metin) {
+  if (metin === "sol") return -1;
+  if (metin === "sağ") return 1;
+  throw new GirdiHatasi("Bilinmeyen yön: " + metin);
+}
+function dene(is) {
+  try {
+    console.log("Yön:", is());
+  } catch (h) {
+    if (!(h instanceof GirdiHatasi)) throw h;
+    console.log("Kullanıcıya:", h.message);
+  }
+}
+dene(() => yonOku("sağ"));
+dene(() => yonOku("yukarı"));
+dene(() => yonOkuu("sol"));   // fazladan u
+</script></div>
+<div class="tuzak"><h3>Boş catch</h3><p><code>catch (e) { }</code> alarmı söküp çöpe atmaktır. Ne yapacağını bilmiyorsan hiç yakalama; bırak konsolda görünsün. Bir sarmalayıcı hata fırlatırken asıl nedeni de taşı: <code>throw new Error("Ayar okunamadı", { cause: e })</code>.</p></div>
+
+<h2 id="savunma">Olmaması gerekenler için</h2>
+<p><strong>Savunma denetimi</strong> (assertion), “buraya boş dizi gelmemeli” gibi varsayımlarını kodda açıkça sınar ve bozulduğu anda gürültüyle durur. Bunu kullanıcı hataları için değil, kendi yanlışlarını erken yakalamak için kullan. <strong>Sınama</strong> (test) ise beklentilerini çalıştırılabilir hâle getirir. Bu sitedeki görevlerin “Dene” düğmesi tam olarak bunu yapıyor:</p>
+<pre><code>kontrol("Boş liste", ortalama([]) === 0);
+kontrol("İki not", ortalama([70, 90]) === 80);</code></pre>
+<p>Karşına çıkan İngilizce hata iletilerinin Türkçe karşılıkları <a href="../sozluk.html#hatalar">sözlükte</a>.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nesneler ve diziler | İşleyiş</title>
+<meta name="description" content="Veriyi gruplamak, başvuruyla kopya arasındaki farkı görmek.">
+<meta name="theme-color" content="#182221">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23182221'/%3E%3Cpath d='M9 5H5.5v22h3.5M23 5h3.5v22h-3.5' fill='none' stroke='%23ebe8dc' stroke-width='2.5'/%3E%3Cpath d='M11 9h10v3H11zM11 20h10v3H11z' fill='%23b9c4bc'/%3E%3Cpath d='M11 14.5h10v3H11z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/isleyis.css">
+<script defer src="../js/harita.js"></script>
+<script defer src="../js/kabuk.js"></script>
+<script defer src="../js/dil.js"></script>
+<script defer src="../js/yorumla.js"></script>
+<script defer src="../js/calistir.js"></script>
+<script defer src="../js/bilesen.js"></script>
+<script defer src="../js/konu/nesneler.js"></script>
+</head>
+<body data-konu="nesneler" data-kok="../">
+<noscript><p>Bu site JavaScript'i JavaScript ile anlatıyor. Örneklerin çalışması için tarayıcında JavaScript'i açman gerekiyor.</p></noscript>
+<main>
+<h1>Nesneler ve diziler</h1>
+<p class="giris">Sayı ve metin tek başına yetmez; gerçek veri gruplar hâlinde gelir. Sırası önemli olanı diziye, adı önemli olanı nesneye koyarsın. Asıl dikkat isteyen şey ise bu grupların kopyalanmadan paylaşılmasıdır.</p>
+
+<h2 id="diziler">Diziler: sıralı veri</h2>
+<p>Dizi, köşeli ayraç içinde virgülle ayrılmış değerlerdir. Sıra 0'dan başlar; <code>dizi[0]</code>'ı “baştan 0 eleman atla” diye okumak işi kolaylaştırır. Son eleman <code>dizi[dizi.length - 1]</code>'dir.</p>
+<p>Dizi metotları iki aileye ayrılır. Bazıları elindeki diziyi <em>yerinde değiştirir</em>, bazıları ona dokunmadan <em>yeni bir dizi</em> verir. Karıştırmak en sık yapılan hatalardandır.</p>
+<div class="alan genis" id="metotlar"><h3>Yerinde mi, yeni mi?</h3><p>Bir metot seç; asıl dizinin değişip değişmediğine bak.</p></div>
+
+<h2 id="nesne">Nesneler: adlı veri</h2>
+<p>Nesne, ad–değer çiftleridir. Özelliğe nokta ile (<code>kitap.yazar</code>) ya da köşeli ayraçla (<code>kitap["yazar"]</code>) ulaşırsın. Köşeli ayraç, içindeki ifadeyi <em>hesaplar</em>: adın bir değişkende duruyorsa ya da boşluk içeriyorsa ona ihtiyacın var.</p>
+<div class="deney" data-ad="Özelliklerle oynamak"><script type="text/plain">
+let yazar = "Ada";
+let kitap = { ad: "Deniz Feneri", sayfa: 212, yazar }; // yazar: yazar
+
+kitap.sayfa = 220;            // değiştir
+kitap["basım yılı"] = 2019;   // ekle
+delete kitap.yazar;           // kaldır
+
+let alan = "sayfa";
+console.log(kitap[alan]);
+console.log("yazar" in kitap, Object.keys(kitap));
+console.log(kitap.yayinevi);          // olmayan özellik
+console.log(kitap.yayinevi?.sehir);   // boşsa durur, hata vermez
+</script></div>
+<p>Diziler de aslında nesnedir: <code>typeof []</code> sonucu <code>"object"</code>'tir. Dizi olup olmadığını <code>Array.isArray</code> ile sorarsın.</p>
+
+<h2 id="basvuru">Aynı nesne mi, benzer nesne mi?</h2>
+<p class="benzetme">Bir paylaşılan belgenin bağlantısını göndermekle, belgenin fotokopisini vermek arasındaki fark.</p>
+<p>Bir nesneyi başka değişkene atadığında nesne kopyalanmaz; iki ad aynı nesneyi gösterir. Birinden yaptığın değişikliği öteki de görür. Karşılaştırma da buna bakar: içerikleri aynı iki ayrı nesne <code>===</code> ile eşit değildir.</p>
+<div class="alan genis" id="oklar"><h3>Başvuru okları</h3><p>Komutları sırayla dene. <code>{ ...a }</code> ile kopyaladıktan sonra çantaya eşya eklemeyi unutma.</p></div>
+<div class="tuzak"><h3>const nesneyi dondurmaz</h3>
+<p><code>const oyuncu = { can: 3 }</code> yazınca değişmeyen şey <em>ok</em>tur, nesne değil. <code>oyuncu.can = 2</code> çalışır; <code>oyuncu = { }</code> hata verir. İçeriği de kilitlemek istersen <code>Object.freeze</code> var, o da yalnızca ilk katı dondurur.</p></div>
+
+<h2 id="sokme">Paketi açmak: yıkım ve yayma</h2>
+<p>Yıkım (destructuring), bir nesnenin ya da dizinin parçalarını tek satırda adlandırır. Yayma (<code>...</code>) bunun tersidir: parçaları yeni bir paketin içine döker.</p>
+<div class="deney" data-ad="Aç ve yeniden paketle" data-adim><script type="text/plain">
+const ders = { ad: "Müzik", saat: 2, konu: { baslik: "Ritim", hafta: 4 } };
+
+const { ad, konu: { baslik }, sinif = "belirsiz", ...gerisi } = ders;
+console.log(ad, baslik, sinif, gerisi);
+
+const [ilk, , ucuncu, ...kalan] = ["do", "re", "mi", "fa", "sol"];
+console.log(ilk, ucuncu, kalan);
+
+const yeniDers = { ...ders, saat: 3 }; // sonra yazılan kazanır
+console.log(yeniDers.saat, ders.saat);
+</script></div>
+
+<h2 id="json">JSON: veriyi yola çıkarmak</h2>
+<p>Nesne bellekte adreslerle birbirine bağlıdır; dosyaya yazmak ya da ağdan göndermek için düz metne çevirmek gerekir. <code>JSON.stringify</code> metne döker, <code>JSON.parse</code> geri kurar. JSON'da özellik adları hep çift tırnaklıdır; fonksiyon, yorum ve <code>undefined</code> yer alamaz.</p>
+<div class="deney" data-ad="Yolda kaybolanlar"><script type="text/plain">
+let kayit = {
+  ad: "prova",
+  sure: undefined,
+  tarih: new Date(0),
+  bitir() { return "bitti"; }
+};
+let metin = JSON.stringify(kayit);
+console.log(metin);
+
+let geri = JSON.parse(metin);
+console.log(typeof geri.tarih, "sure" in geri, "bitir" in geri);
+</script></div>
+
+<h2 id="ornek">Hepsi bir arada: suçlu kim?</h2>
+<p>Evdeki internet bazı akşamlar kopuyor. Yirmi gün boyunca o gün olanları ve kesinti olup olmadığını yazdın. Her olay için bir <em>ilişki katsayısı</em> (φ) hesaplayabiliriz: 1'e yakınsa birlikte görülüyorlar, −1'e yakınsa biri varken öteki yok, 0'a yakınsa ilgisizler.</p>
+<div class="deney" data-ad="Modem dedektifi"><div class="aciklama">Tek tek bakınca hiçbiri tam suçlu değil. Son satırlardaki birleşik olayın katsayısına dikkat et.</div><script type="text/plain">
+const G = (olaylar, kesinti = false) => ({ olaylar: olaylar.split(" "), kesinti });
+const gunluk = [
+  G("çay yağmur"), G("mikrodalga oyun", true), G("çay oyun"), G("mikrodalga çay"),
+  G("yağmur oyun"), G("mikrodalga oyun yağmur", true), G("çay"), G("oyun çay"),
+  G("mikrodalga yağmur"), G("mikrodalga oyun çay", true), G("yağmur"), G("oyun"),
+  G("çay yağmur"), G("mikrodalga"), G("oyun yağmur çay"), G("mikrodalga oyun", true),
+  G("çay"), G("yağmur çay"), G("oyun"), G("mikrodalga çay yağmur")
+];
+
+function iliski(olay) {
+  let n = [0, 0, 0, 0];           // [ikisi de yok, yalnız olay, yalnız kesinti, ikisi de]
+  for (let { olaylar, kesinti } of gunluk) {
+    n[(olaylar.includes(olay) ? 1 : 0) + (kesinti ? 2 : 0)]++;
+  }
+  let [yok, olayVar, kes, iki] = n;
+  return (iki * yok - olayVar * kes) /
+    Math.sqrt((iki + kes) * (yok + olayVar) * (iki + olayVar) * (yok + kes));
+}
+
+for (let ad of ["çay", "yağmur", "oyun", "mikrodalga"]) {
+  console.log(ad.padEnd(11), iliski(ad).toFixed(2));
+}
+for (let g of gunluk) {
+  if (g.olaylar.includes("oyun") && g.olaylar.includes("mikrodalga")) g.olaylar.push("ikisi");
+}
+console.log("ikisi birden", iliski("ikisi").toFixed(2));
+</script></div>
+
+<h2 id="alistirma">Şimdi sen</h2>
+<div class="deney" data-ad="İçeriğe göre karşılaştır" data-gorev><div class="aciklama"><code>ayniMi(a, b)</code> iki değerin içeriğini karşılaştırsın: sayı ve metinde <code>===</code>, nesne ve dizilerde özellik özellik ve iç içe.</div>
+<script type="text/plain">
+function ayniMi(a, b) {
+  return a === b;
+}
+
+console.log(ayniMi({ x: 1 }, { x: 1 }));
+</script>
+<script type="text/plain" data-dil="test">
+kontrol("Aynı değer", ayniMi(4, 4) && !ayniMi(4, "4"));
+kontrol("Aynı içerikli nesneler", ayniMi({ x: 1, y: { z: 2 } }, { x: 1, y: { z: 2 } }));
+kontrol("İçte fark varsa değil", !ayniMi({ x: 1, y: { z: 2 } }, { x: 1, y: { z: 3 } }));
+kontrol("Fazladan özellik fark sayılır", !ayniMi({ a: 1 }, { a: 1, b: 2 }) && !ayniMi({ a: 1, b: 2 }, { a: 1 }));
+kontrol("undefined değerli özellikle olmayan özellik aynı değil", !ayniMi({ a: undefined }, { b: 1 }));
+kontrol("null hata vermiyor", ayniMi(null, null) && !ayniMi(null, {}) && !ayniMi({}, null));
+</script>
+<p class="ipucu"><code>typeof null</code> da <code>"object"</code> verir, onu ayır. İki nesnenin <code>Object.keys</code> uzunlukları eşit değilse gerisine bakmaya gerek yok.</p>
+<script type="text/plain" data-dil="cozum">
+function ayniMi(a, b) {
+  if (a === b) return true;
+  if (a == null || b == null || typeof a !== "object" || typeof b !== "object") return false;
+  const adlar = Object.keys(a);
+  if (adlar.length !== Object.keys(b).length) return false;
+  return adlar.every(ad => ad in b && ayniMi(a[ad], b[ad]));
+}
+</script></div>
+<aside class="bugun"><p>Derin kopya için artık hazır bir işlev var: <code>structuredClone(a)</code> (Chrome 98, Firefox 94 ve sonrası). Diziler <code>at(-1)</code> ile sondan okunabiliyor, <code>toSorted</code>, <code>toReversed</code> ve <code>with</code> ile değiştirmeden dönüştürülebiliyor. Okuldaki eski bir tahtada bunlar olmayabilir; o zaman <code>[...dizi].sort()</code> aynı işi görür.</p></aside>
+</main>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atölye | İşleyiş</title>
+<meta name="description" content="Kendi kodunu çalıştır ve adım adım izle.">
+<meta name="theme-color" content="#182221">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23182221'/%3E%3Cpath d='M9 5H5.5v22h3.5M23 5h3.5v22h-3.5' fill='none' stroke='%23ebe8dc' stroke-width='2.5'/%3E%3Cpath d='M11 9h10v3H11zM11 20h10v3H11z' fill='%23b9c4bc'/%3E%3Cpath d='M11 14.5h10v3H11z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/isleyis.css">
+<script defer src="js/harita.js"></script>
+<script defer src="js/kabuk.js"></script>
+<script defer src="js/dil.js"></script>
+<script defer src="js/yorumla.js"></script>
+<script defer src="js/calistir.js"></script>
+<script defer src="js/bilesen.js"></script>
+<script defer src="js/konu/atolye.js"></script>
+</head>
+<body data-konu="atolye" data-kok="">
+<noscript><p>Bu site JavaScript'i JavaScript ile anlatıyor. Örneklerin çalışması için tarayıcında JavaScript'i açman gerekiyor.</p></noscript>
+<main>
+<h1>Atölye</h1>
+<p class="giris">Boş tezgâh. Kendi kodunu yaz, çalıştır ya da satır satır izle. Yazdıkların bu tarayıcıda taslak olarak saklanır.</p>
+<div class="alan genis" id="ornekler"><h2>Hazır bir başlangıç</h2></div>
+<h2 id="konsol">Konsol tezgâhı</h2>
+<div class="deney" id="konsol-tezgah" data-adim><script type="text/plain">
+// Buraya yaz. Ctrl + Enter çalıştırır.
+let notalar = ["do", "re", "mi"];
+for (let n of notalar) {
+  console.log(n.toUpperCase());
+}
+</script></div>
+<h2 id="sayfa">Sayfa tezgâhı</h2>
+<div class="deney" id="sayfa-tezgah" data-tur="sayfa"><script type="text/plain" data-dil="html">
+<h1>Merhaba</h1>
+<button>Say: <b>0</b></button>
+</script><script type="text/plain" data-dil="css">
+h1 { color: #f3d27a; }
+</script><script type="text/plain" data-dil="js">
+const b = document.querySelector("b");
+document.querySelector("button").addEventListener("click", () => {
+  b.textContent = Number(b.textContent) + 1;
+});
+</script></div>
+<h2 id="sinir">Bilmen gerekenler</h2>
+<ul>
+<li>Konsol tezgâhı <code>await</code>'i doğrudan kabul eder; <code>async</code> bir fonksiyonun içindeymişsin gibi davranır.</li>
+<li>Adımlayıcı ayrı ve küçük bir yorumlayıcıdır. Fonksiyonlar, kapanışlar, sınıflar, hatalar ve yıkım çalışır; <code>async</code>, <code>await</code> ve üreteçler çalışmaz. En çok 1500 adım kaydeder.</li>
+<li>Kod kum havuzunda çalışır, ağa ve dosyalarına ulaşamaz. Bitmeyen döngü birkaç saniyede kesilir.</li>
+<li><kbd>Tab</kbd> girinti yapar. Klavyeyle düzenleyiciden çıkmak için önce <kbd>Esc</kbd>, sonra <kbd>Tab</kbd>.</li></ul>
+</main>
+</body>
+</html>

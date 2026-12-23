@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beceri paylaşımı</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="bicem.css">
+<script defer src="istemci.js"></script>
+</head>
+<body>
+<main>
+<h1>Beceri paylaşımı</h1>
+<p id="durum" role="status">Bağlanılıyor…</p>
+<label>Adın <input id="ad" autocomplete="name" maxlength="60"></label>
+<section id="sunumlar" aria-label="Önerilen sunumlar"></section>
+<form id="yeni">
+<h2>Sunum öner</h2>
+<label>Başlık <input name="baslik" required maxlength="100"></label>
+<label>Özet <input name="ozet" required maxlength="500"></label>
+<button>Öner</button>
+</form>
+</main>
+</body>
+</html>
