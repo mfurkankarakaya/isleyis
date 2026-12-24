@@ -1,6 +1,22 @@
-# Kaynak kitap ve yerel veriler depoya girmesin
+# Kural ve notlar
+CLAUDE.md
+CLAUDE.local.md
+KURALLAR.md
+kurallar.md
+NOTLAR.md
+notlar.md
+.claude/
+Claude outputs/
+
+# Kaynak kitaplar ve gizli bilgiler
 *.pdf
-ornek-projeler/beceri-paylasim/sunumlar.json*
+*.epub
+.env
+
+# Sistem
 node_modules/
 .DS_Store
 Thumbs.db
+
+# Projeye özel yerel veri
+ornek-projeler/beceri-paylasim/sunumlar.json*
