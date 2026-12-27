@@ -40,6 +40,20 @@ function topla(a, b) { return a + b; }
 const carp = (a, b) => a * b;
 </script></div>
 
+<div class="tuzak"><h3>Ekrana yazmak, değer döndürmek değildir</h3>
+<p>Kasiyere “Toplam ne kadar?” diye sorarsın. Tutarı yüksek sesle söylerse duyarsın ama elinde bir şey kalmaz; fişi uzatırsa onunla başka hesap yapabilirsin. <code>console.log</code> söyler, <code>return</code> fişi verir.</p></div>
+<div class="deney" data-ad="Neden NaN çıktı?" data-adim><div class="aciklama">İki satır da ekrana 200 yazdırıyor. Ama biriyle hesap yapılamıyor. Hangisi, neden?</div><script type="text/plain">
+function soyle(fiyat, adet) { console.log(fiyat * adet); }
+function ver(fiyat, adet) { return fiyat * adet; }
+
+let a = soyle(50, 4);
+let b = ver(50, 4);
+console.log(b);
+
+console.log(a + 10, b + 10);
+</script>
+<p class="ipucu"><code>soyle</code> içinde <code>return</code> yok, bu yüzden <code>a</code>'ya 200 değil <code>undefined</code> geldi. <code>undefined + 10</code> ise <code>NaN</code> eder.</p></div>
+
 <h2 id="kapsam">Kapsam: ad nerede aranır?</h2>
 <p>Her fonksiyon ve her süslü ayraçlı blok, kendi adlarının yaşadığı bir oda açar. Bir ad kullanıldığında dil önce bulunduğu odaya bakar, yoksa bir dıştakine geçer. İlk bulduğunda durur. En dışta da yoksa hata verir.</p>
 <div class="alan genis" id="evler"><h3>Kapsam evleri</h3><p>En içteki odadasın. Bir ad seç, nerede bulunduğunu izle.</p></div>

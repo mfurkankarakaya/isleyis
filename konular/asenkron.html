@@ -63,6 +63,21 @@ garson().then(() => console.log("Garson döndü"));
 console.log("Bu satır beklemedi");
 </script></div>
 
+<div class="tuzak"><h3>Fişi kahve sanmak</h3>
+<p><code>await</code>'i unutursan eline değer değil promise'in kendisi gelir. Program hata vermeden sürer, çünkü promise de geçerli bir nesnedir. Belirtisi hep aynıdır: ekranda <code>Promise</code> yazısı ya da nereden çıktığı belli olmayan bir <code>NaN</code>.</p></div>
+<div class="deney" data-ad="Fişle hesap yapılmaz"><script type="text/plain">
+const bekle = (ms, deger) => new Promise(coz => setTimeout(coz, ms, deger));
+const fiyatGetir = () => bekle(200, 45);
+
+let fiyat = fiyatGetir();             // await unutuldu
+console.log("Fiyat:", fiyat);
+console.log("KDV'li:", fiyat * 1.2);
+
+fiyat = await fiyatGetir();
+console.log("Fiyat:", fiyat);
+console.log("KDV'li:", fiyat * 1.2);
+</script></div>
+
 <h2 id="birlikte">Art arda mı, birlikte mi?</h2>
 <p>Döngü içinde <code>await</code>, işleri sıraya dizer: biri bitmeden öteki başlamaz. İşler birbirinden bağımsızsa hepsini başlat, sonra birlikte bekle. <code>Promise.all</code> tümü bitince sonuçları sırasıyla verir; biri bile reddedilirse hemen reddeder. Kısmi sonuç da işine yarıyorsa <code>Promise.allSettled</code>, ilk biten yetiyorsa <code>Promise.race</code> kullan.</p>
 <div class="deney" data-ad="Süre tut"><script type="text/plain">

@@ -25,10 +25,10 @@
 <div class="alan genis" id="cekirdek"><h2>Çekirdek tezgâhı</h2></div>
 
 <h2 id="kural">Dilin tek kuralı</h2>
-<p>Çekirdek'te her şey ifadedir ve yalnızca üç çeşit ifade var: <strong>değer</strong> (<code>12</code>, <code>"selam"</code>), <strong>ad</strong> (<code>x</code>, <code>toplam</code>, <code>+</code>) ve <strong>uygulama</strong> (<code>f(a, b)</code>). İşleç diye ayrı bir kavram yok; <code>+(2, 3)</code> yazılır, çünkü <code>+</code> da sıradan bir addır. Kural azalınca çözümleyici de kısalır.</p>
+<p>Çekirdek'te her şey ifadedir ve yalnızca üç çeşit ifade var: <strong>değer</strong> (<code>12</code>, <code>"selam"</code>), <strong>ad</strong> (<code>x</code>, <code>toplam</code>, <code>+</code>) ve <strong>çağrı</strong> (<code>f(a, b)</code>). Kodda çağrı düğümünün türü <code>"uygula"</code> yazar, çünkü fonksiyonu argümanlarına uygular. İşleç diye ayrı bir kavram yok; <code>+(2, 3)</code> yazılır, çünkü <code>+</code> da sıradan bir addır. Kural azalınca çözümleyici de kısalır.</p>
 
 <h2 id="cozumle">1. Metinden ağaca</h2>
-<p>Önce metni belirteçlere böleriz. Sonra <strong>çözümleyici</strong> soldan sağa okur. Bir ifade gördükten sonra parantez geliyorsa bu bir uygulamadır ve argümanların her biri yine birer ifadedir. İfade tanımı kendini içerdiği için fonksiyon da kendini çağırır.</p>
+<p>Önce metni belirteçlere böleriz. Sonra <strong>çözümleyici</strong> soldan sağa okur. Bir ifade gördükten sonra parantez geliyorsa bu bir çağrıdır ve argümanların her biri yine birer ifadedir. İfade tanımı kendini içerdiği için fonksiyon da kendini çağırır.</p>
 <pre><code>function cozumle(metin) {
   const b = metin.match(/#.*|"[^"]*"|[(),]|[^\s(),"]+/g).filter(x => x[0] !== "#");
   let i = 0;
@@ -59,7 +59,7 @@
 }</code></pre>
 
 <h2 id="yurut">2. Ağacı yürütmek</h2>
-<p>Yürütücü düğümün türüne bakar. Değerse verir, adsa kapsamda arar, uygulamaysa önce argümanları sonra fonksiyonu çalıştırır. Ama <code>eğer</code> böyle işleyemez: iki dalı da baştan hesaplarsa seçim yapmanın anlamı kalmaz. Bu yüzden bazı adlar <strong>özel biçimdir</strong>; argümanlarını hesaplanmamış ağaç olarak alırlar.</p>
+<p>Yürütücü düğümün türüne bakar. Değerse verir, adsa kapsamda arar, çağrıysa fonksiyonu bulur, argümanları hesaplar, sonra fonksiyonu onlarla çalıştırır. Ama <code>eğer</code> böyle işleyemez: iki dalı da baştan hesaplarsa seçim yapmanın anlamı kalmaz. Bu yüzden bazı adlar <strong>özel biçimdir</strong>; argümanlarını hesaplanmamış ağaç olarak alırlar.</p>
 <pre><code>function yurut(d, kapsam) {
   if (d.tur === "deger") return d.deger;
   if (d.tur === "ad") {
@@ -86,7 +86,30 @@ const OZEL = Object.assign(Object.create(null), {
 <p>Kapsam zincirini kurmak için yeni bir düzenek yazmadık; prototip zinciri tam da bunu yapıyor. İç kapsamın prototipi dış kapsam, yani bulunamayan ad kendiliğinden dışarıda aranıyor. <code>fonk</code>'un doğduğu kapsamı (<code>k</code>) hatırlaması da kapanıştan geliyor. Dilin özelliklerini, altındaki dilden ödünç aldık.</p>
 
 <h2 id="derleme">Yorumlamak ve derlemek</h2>
-<p>Bizimki <strong>yorumlayıcı</strong>: ağacı doğrudan yürütüyor. Önce başka bir dile çevirip onu çalıştırsaydık <strong>derleyici</strong> olurdu. Çekirdek'i JavaScript metnine çeviren kısa bir fonksiyon, programı epey hızlandırır. Tarayıcının motoru ikisini birden yapar: önce yorumlar, çok çalışan yerleri makine koduna derler.</p>
+<p>Bizimki <strong>yorumlayıcı</strong>: ağacı doğrudan yürütüyor. Önce başka bir dile çevirip onu çalıştırsaydık <strong>derleyici</strong> olurdu. Farkı bir yemek tarifinde düşün. Yabancı dildeki tarifi her pişirişte sözlükle okuyan aşçı yorumlayıcıdır. Tarifi bir kez kendi diline çevirip duvara asan aşçı derleyici. Bir kez pişirecekse ikisi birdir, her gün pişirecekse çeviri kazandırır.</p>
+<p>Aşağıdaki <code>derle</code>, ağacı yürütmek yerine JavaScript metnine çeviriyor. Çıkan metin fonksiyona dönüşünce ağacı bir daha gezmeye gerek kalmaz.</p>
+<div class="deney" data-ad="Ağaçtan JavaScript'e"><div class="aciklama">Ağacın Çekirdek'teki yazımı: <code>eğer(&lt;(yas, 18), "yarım", "tam")</code>. Önce üretilen metni oku, sonra yaşı değiştir.</div><script type="text/plain">
+const deger = x => ({ tur: "deger", deger: x });
+const ad = x => ({ tur: "ad", ad: x });
+const uygula = (f, ...args) => ({ tur: "uygula", f: ad(f), args });
+
+function derle(d) {
+  if (d.tur === "deger") return JSON.stringify(d.deger);
+  if (d.tur === "ad") return d.ad;
+  const a = d.args.map(derle);                  // önce parçaları çevir
+  if (d.f.ad === "eğer") return `(${a[0]} ? ${a[1]} : ${a[2]})`;
+  if (["+", "-", "*", "<", ">"].includes(d.f.ad)) return `(${a[0]} ${d.f.ad} ${a[1]})`;
+  return `${derle(d.f)}(${a.join(", ")})`;
+}
+
+const agac = uygula("eğer", uygula("<", ad("yas"), deger(18)), deger("yarım"), deger("tam"));
+const metin = derle(agac);
+console.log(metin);
+
+const bilet = new Function("yas", "return " + metin);   // metin artık fonksiyon
+console.log(bilet(13), bilet(40));
+</script></div>
+<p>Tarayıcının motoru ikisini birden yapar: önce yorumlar, çok çalışan yerleri makine koduna derler.</p>
 <p>Küçük diller yalnızca oyuncak değildir. Belirli bir iş için tasarlanan <strong>alana özel dil</strong>, o işi genel amaçlı dilden daha açık anlatır. CSS seçicileri, düzenli ifadeler ve nota yazımı bunlara örnektir.</p>
 
 <h2 id="alistirma">Dile yeni bir sözcük ekle</h2>

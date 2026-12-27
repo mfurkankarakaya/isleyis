@@ -21,6 +21,7 @@
 <main>
 <h1>Değerler ve türler</h1>
 <p class="giris">Bilgisayarın belleği uzun bir anahtar dizisidir: her biri açık ya da kapalı. JavaScript bu anahtarları gruplar ve her gruba bir tür verir. Aynı anahtarlar, türüne göre sayı da olur harf de.</p>
+<p>Bu sayfada çok şey var, hepsini bir oturuşta öğrenmen gerekmiyor. İlk okuyuşta sayılar, metinler ve doğru/yanlış yeter. Tür dönüşümüyle kısa devreye, kodun seni ilk kez şaşırttığında geri dön; o zaman daha çok işine yarar.</p>
 
 <div class="alan genis" id="bit"><h2>Sekiz anahtar, üç okuma</h2><p>Anahtarlara dokun. Her anahtarın altında ağırlığı yazıyor; açık olanların ağırlıkları toplanır.</p></div>
 
@@ -39,8 +40,8 @@ console.log(kurus / 100, "lira");
 let fark = Math.abs(0.1 + 0.2 - 0.3);
 console.log(fark < Number.EPSILON);
 </script></div>
-<p>İşleçlerin önceliği okuldaki gibidir: önce <code>*</code> <code>/</code> <code>%</code>, sonra <code>+</code> <code>-</code>. <code>%</code> kalanı verir: <code>17 % 5</code> sonucu 2'dir. “Üçe bölünüyor mu?” sorusunun kodcası <code>n % 3 === 0</code> olur.</p>
-<p>Üç de olağan dışı sayı var: <code>Infinity</code>, <code>-Infinity</code> ve “sayı değil” anlamındaki <code>NaN</code>. NaN, anlamsız bir işlemin sonucudur ve kendisine bile eşit değildir. Bu yüzden <code>x === NaN</code> hep yanlıştır; <code>Number.isNaN(x)</code> kullan.</p>
+<p>İşleçlerin önceliği okuldaki gibidir: önce <code>*</code> <code>/</code> <code>%</code>, sonra <code>+</code> <code>-</code>. <code>%</code> kalanı verir: <code>17 % 5</code> sonucu 2'dir. “Üçe bölünüyor mu?” sorusunu kodda <code>n % 3 === 0</code> diye sorarsın.</p>
+<p>Üç tane de alışılmadık sayı var: <code>Infinity</code>, <code>-Infinity</code> ve “sayı değil” anlamındaki <code>NaN</code>. NaN, <code>"elma" * 2</code> gibi anlamsız bir işlemin sonucudur ve kendisine bile eşit değildir. Mantığı şu: “elma çarpı 2” ile “armut çarpı 2”nin ikisi de NaN'dır, ama ikisine “aynı sayı” demek yanlış olurdu. Bu yüzden <code>x === NaN</code> hep yanlıştır; <code>Number.isNaN(x)</code> kullan.</p>
 
 <h2 id="metinler">Metinler</h2>
 <p>Metin üç işaretten biriyle sarılır: <code>"çift"</code>, <code>'tek'</code> ya da <code>`ters`</code>. İlk ikisi arasında fark yoktur. Ters tırnaklı olanın adı şablon metindir: birden çok satıra yayılabilir ve içine <code>${ }</code> ile hesap gömülebilir.</p>
@@ -77,6 +78,11 @@ kontrol("Kayıt 0 ise 0 kalıyor", sesDuzeyi(0) === 0);
 kontrol("Kayıt yoksa 50", sesDuzeyi(undefined) === 50 && sesDuzeyi(null) === 50);
 </script>
 <p class="ipucu">0 “yok” demek değildir. Hangi işleç yalnızca <code>null</code> ve <code>undefined</code>'ı boş sayıyordu?</p>
+<script type="text/plain" data-dil="cozum">
+function sesDuzeyi(kayitli) {
+  return kayitli ?? 50;   // 0 bir değerdir, yalnızca “yok” ise 50
+}
+</script>
 </div>
 <aside class="bugun"><p>9 katrilyonun üstündeki tam sayılar için <code>BigInt</code> var: <code>2n ** 64n</code>. Sonundaki <code>n</code> türü belirtir ve normal sayılarla karıştırılamaz; önce birini çevirmen gerekir.</p></aside>
 </main>

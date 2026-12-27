@@ -16,7 +16,8 @@ Isleyis.bolumler = [
     { id: "regex", ad: "Düzenli ifadeler", ozet: "Metnin içinde desen aramak ve eşleyicinin adımlarını izlemek.", oyna: "Desen tezgâhı" },
     { id: "moduller", ad: "Modüller", ozet: "Programı parçalara bölmek, parçaların birbirine ne söz verdiğini belirlemek.", oyna: "Üç dosyalık modül yükleyici" },
     { id: "asenkron", ad: "Asenkron programlama", ozet: "Beklerken durmamak: geri çağrı, promise, async/await.", oyna: "Zaman çizelgesi" },
-    { id: "olay-dongusu", ad: "Olay döngüsü ve üreteçler", ozet: "Hangi iş ne zaman sıraya girer, kim önce çalışır?", oyna: "Kuyruk benzetimi" },
+    { id: "olay-dongusu", ad: "Olay döngüsü", ozet: "Hangi iş ne zaman sıraya girer, kim önce çalışır?", oyna: "Kuyruk benzetimi" },
+    { id: "uretecler", ad: "Üreteçler", ozet: "Ortasında duraklayıp kaldığı yerden süren fonksiyonlar.", oyna: "Üreteç kumandası" },
     { id: "dil", ad: "Proje: Kendi dilin", ozet: "Çözümleyici ve yorumlayıcıyla küçük bir dil: Çekirdek.", oyna: "Canlı sözdizim ağacı" }
   ] },
   { ad: "Tarayıcı", ozet: "Sayfanın ağacı, olaylar, çizim, oyun ve ağ.", konular: [

@@ -41,6 +41,9 @@ console.log(kopuk("Bip"));
 </script></div>
 <p>Ok fonksiyonlarının kendi <code>this</code>'i yoktur, çevresindekini görürler. Metot içinde <code>liste.map(x => this.ad + x)</code> yazınca işler; <code>function (x) { … }</code> yazınca işlemez. Metotları düz fonksiyonla, içerideki küçük işleri okla yaz.</p>
 
+<div class="tuzak"><h3>Bağ en çok nerede kopar?</h3>
+<p>Metodu başkasına verdiğinde. <code>dugme.addEventListener("click", sayac.artir)</code> ya da <code>setTimeout(robot.tanit, 500)</code> yazınca noktanın solundaki nesneyi değil, yalnızca fonksiyonu yollarsın. Fonksiyonu sonra çağıran, onun hangi nesneye ait olduğunu bilmez. Çaresi çağrıyı kendin yazmak: <code>() => sayac.artir()</code>.</p></div>
+
 <h2 id="zincir">Prototip zinciri</h2>
 <p class="benzetme">Mahallede bir alet lazım oldu. Önce kendi çekmecene bakarsın. Yoksa annene, onda da yoksa dedene sorarsın. Dedende de yoksa o alet ailede yoktur.</p>
 <p>Her nesnenin arkasında bir <strong>prototip</strong> durur. Özellik nesnenin kendisinde yoksa prototipte, orada da yoksa prototipin prototipinde aranır. Zincirin ucu <code>null</code>'dur. Metotlar prototipte bir kez durur, bin nesne onları paylaşır.</p>

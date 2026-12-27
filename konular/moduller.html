@@ -22,6 +22,8 @@
 <h1>Modüller</h1>
 <p class="giris">Küçük program tek dosyada mutludur. Büyüyünce her parça her parçaya dokunur ve bir yeri çekince başka bir yer sökülür. Modül, parçanın etrafına duvar örmek ve kapıları saymaktır: neye ihtiyacım var, dışarıya ne veriyorum?</p>
 
+<p class="benzetme">Dükkânın tezgâhı ve deposu gibi. Müşteri yalnızca tezgâhtakini görür. Depoyu baştan aşağı yeniden dizsen de kimsenin alışverişi aksamaz.</p>
+
 <h2 id="es">ES modülleri</h2>
 <p>Her dosya bir modüldür. Dosyanın içindeki adlar dışarıdan görünmez; görünmesini istediklerini <code>export</code> edersin, başka dosyadan gerekenleri <code>import</code> ile alırsın.</p>
 <div class="iki genis">
@@ -82,6 +84,39 @@ const Metronom = (function () {
 
 console.log(Metronom.sonraki(), Metronom.sonraki());
 console.log(Metronom.vurus);
+</script></div>
+<h2 id="alistirma">Şimdi sen</h2>
+<div class="deney" data-ad="Tek kapılı sepet" data-gorev><div class="aciklama">Bu kodda <code>urunler</code> ortada duruyor; sayfadaki başka bir betik onu yanlışlıkla silebilir. Hepsini <code>Sepet</code> adlı tek bir nesnenin arkasına al: <code>ekle</code>, <code>toplam</code> ve <code>liste</code> dışarıdan çağrılsın, <code>urunler</code> görünmesin.</div>
+<script type="text/plain">
+let urunler = [];
+function ekle(ad, fiyat) { urunler.push({ ad, fiyat }); }
+function toplam() { return urunler.reduce((t, u) => t + u.fiyat, 0); }
+
+ekle("simit", 15);
+urunler = [];                 // başka bir betiğin kazası
+console.log(toplam(), "lira");
+</script>
+<script type="text/plain" data-dil="test">
+kontrol("Sepet dışarıdan görünüyor", typeof Sepet === "object" && typeof Sepet.ekle === "function");
+let once = Sepet.toplam(); Sepet.ekle("simit", 15); Sepet.ekle("ayran", 20);
+kontrol("ekle ve toplam çalışıyor", Sepet.toplam() - once === 35);
+kontrol("urunler ortada değil", typeof urunler === "undefined" && !("urunler" in Sepet));
+let kac = Sepet.liste().length; Sepet.liste().push({ ad: "kaçak", fiyat: 999 });
+kontrol("liste() ile alınan dizi içeriyi bozmuyor", Sepet.liste().length === kac && Sepet.toplam() - once === 35);
+</script>
+<p class="ipucu">Yukarıdaki <code>Metronom</code> kalıbını kullan. Son kontrol için: <code>return urunler</code> dizinin kendisini, yani deponun anahtarını verir. Kopyasını vermek için <code>urunler.slice()</code> ya da <code>[...urunler]</code> yaz.</p>
+<script type="text/plain" data-dil="cozum">
+const Sepet = (function () {
+  let urunler = [];
+  return {
+    ekle(ad, fiyat) { urunler.push({ ad, fiyat }); },
+    toplam() { return urunler.reduce((t, u) => t + u.fiyat, 0); },
+    liste() { return [...urunler]; }      // kopya: depo içeride kalır
+  };
+})();
+
+Sepet.ekle("simit", 15);
+console.log(Sepet.toplam(), "lira");
 </script></div>
 <aside class="bugun"><p>Node.js artık <code>require</code> ile ES modüllerini de yükleyebiliyor, iki dünya arasındaki duvar epey inceldi. JSON dosyaları da içe aktarılabiliyor: <code>import ayar from "./ayar.json" with { type: "json" }</code> (ES2025). Yeni bir projeye başlıyorsan ES modülleri kullan.</p></aside>
 </main>

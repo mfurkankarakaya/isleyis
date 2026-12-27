@@ -92,13 +92,44 @@ setTimeout(degisti, 500);
 }</code></pre>
 <div class="tuzak"><h3>Yarım kalan yorum</h3><p>Her değişiklikte listeyi silip baştan kurmak kolaydır ama başkası bir şey ekleyince senin yazmakta olduğun yorum da silinir. Örnek projede kartlar başlığa göre saklanıp yeniden kullanılıyor; yalnızca değişenler yenileniyor.</p></div>
 
+<h2 id="alistirma">Şimdi sen</h2>
+<div class="deney" data-ad="Yorumlar kaybolmasın" data-gorev><div class="aciklama">Elif sunumunun özetini düzeltip yeniden gönderiyor ve altındaki bütün yorumlar siliniyor. <code>koy(depo, baslik, gelen)</code> özeti ve sunanı güncellesin ama eski yorumlara dokunmasın. Aynı istek iki kez gelse de sonuç değişmemeli.</div>
+<script type="text/plain">
+function koy(depo, baslik, gelen) {
+  depo[baslik] = { sunan: gelen.sunan, ozet: gelen.ozet, yorumlar: [] };
+}
+
+const depo = {};
+koy(depo, "Ud akordu", { sunan: "Elif", ozet: "Beş dakikada akort" });
+depo["Ud akordu"].yorumlar.push("Can: Geliyorum!");
+koy(depo, "Ud akordu", { sunan: "Elif", ozet: "On dakikada akort" });
+console.log(depo["Ud akordu"]);
+</script>
+<script type="text/plain" data-dil="test">
+const d = {};
+koy(d, "Ney", { sunan: "Can", ozet: "İlk ses" });
+kontrol("Yeni sunum boş yorumlarla başlıyor", JSON.stringify(d.Ney) === '{"sunan":"Can","ozet":"İlk ses","yorumlar":[]}');
+d.Ney.yorumlar.push("Güzel");
+koy(d, "Ney", { sunan: "Can", ozet: "İkinci ses" });
+kontrol("Özet değişti, yorum duruyor", d.Ney.ozet === "İkinci ses" && d.Ney.yorumlar.join() === "Güzel");
+koy(d, "Ney", { sunan: "Can", ozet: "İkinci ses" });
+kontrol("Aynı istek ikinci kez gelince fark yok", Object.keys(d).length === 1 && d.Ney.yorumlar.length === 1);
+</script>
+<p class="ipucu">Üstüne yazmadan önce eskisine bak: <code>depo[baslik]?.yorumlar</code>. Sunum yeniyse bu <code>undefined</code> olur; o zaman ne koyman gerekir?</p>
+<script type="text/plain" data-dil="cozum">
+function koy(depo, baslik, gelen) {
+  const yorumlar = depo[baslik]?.yorumlar ?? [];
+  depo[baslik] = { sunan: gelen.sunan, ozet: gelen.ozet, yorumlar };
+}
+</script></div>
+
 <h2 id="calistir">Gerçeğini çalıştır</h2>
 <p>Projenin tamamı <code>ornek-projeler/beceri-paylasim</code> klasöründe. Node dışında bir şey gerekmiyor.</p>
 <pre><code data-dil="duz">cd ornek-projeler/beceri-paylasim
 node sunucu.mjs</code></pre>
 <p>Tarayıcıda <code>http://localhost:8000</code> adresini iki sekmede aç. Sunumlar <code>sunumlar.json</code> dosyasına yazılır, sunucuyu kapatıp açınca kaybolmaz. Örnekte giriş ve parola yok: aynı ağdaki herkes her şeyi silebilir. İnternete açmadan önce bunu eklemen gerekir.</p>
 <h3>Geliştirmek istersen</h3>
-<ul><li>Aynı başlıkla PUT gelince eskisinin üstüne yazılıyor ve yorumlar gidiyor. Bunu 409 ile reddet ya da yorumları koru.</li>
+<ul><li>Aynı başlıkla PUT gelince eskisinin üstüne yazılıyor ve yorumlar gidiyor. Yukarıdaki görevde yazdığını <code>sunucu.mjs</code> içine taşı; orada depo düz nesne değil <code>Map</code>, yani <code>get</code> ve <code>set</code> kullanacaksın.</li>
 <li>Sunumlara tarih ekle, geçmiş olanları solgun göster.</li>
 <li>Tek dinleyiciyle bütün kartların düğmelerini karşıla (olay devri).</li></ul>
 <aside class="bugun"><p>Sürekli açık hat için iki hazır yol daha var. <code>EventSource</code> sunucudan tarayıcıya tek yönlü olay akışıdır, kopunca kendisi bağlanır. <code>WebSocket</code> iki yönlüdür; oyun ve sohbet gibi sık konuşan uygulamalara uyar. Seyrek değişen bir liste için uzun yoklama hâlâ gayet yeterli.</p></aside>

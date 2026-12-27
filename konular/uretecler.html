@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Üreteçler | İşleyiş</title>
+<meta name="description" content="Ortasında duraklayıp kaldığı yerden süren fonksiyonlar.">
+<meta name="theme-color" content="#182221">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23182221'/%3E%3Cpath d='M9 5H5.5v22h3.5M23 5h3.5v22h-3.5' fill='none' stroke='%23ebe8dc' stroke-width='2.5'/%3E%3Cpath d='M11 9h10v3H11zM11 20h10v3H11z' fill='%23b9c4bc'/%3E%3Cpath d='M11 14.5h10v3H11z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/isleyis.css">
+<script defer src="../js/harita.js"></script>
+<script defer src="../js/kabuk.js"></script>
+<script defer src="../js/dil.js"></script>
+<script defer src="../js/yorumla.js"></script>
+<script defer src="../js/calistir.js"></script>
+<script defer src="../js/bilesen.js"></script>
+<script defer src="../js/konu/uretecler.js"></script>
+</head>
+<body data-konu="uretecler" data-kok="../">
+<noscript><p>Bu site JavaScript'i JavaScript ile anlatıyor. Örneklerin çalışması için tarayıcında JavaScript'i açman gerekiyor.</p></noscript>
+<main>
+<h1>Üreteçler</h1>
+<p class="giris">Sıradan bir fonksiyon başladı mı sonuna kadar gider. Üreteç ise ortasında durabilir, dışarıya bir değer uzatır ve çağrıldığında kaldığı satırdan sürer.</p>
+
+<h2 id="duraklama">Duraklayan fonksiyon</h2>
+<p class="benzetme">Kitabı yarıda bırakırken araya ayraç koyarsın. Ertesi gün ilk sayfadan başlamaz, ayracın durduğu yerden okursun.</p>
+<p>Üreteç <code>function*</code> ile yazılır. Çağırdığında gövdesi çalışmaz; eline bir <em>kumanda</em> verir. Kumandanın <code>next()</code> düğmesine her basışta sıradaki <code>yield</code>'e kadar ilerler ve orada, bütün yerel değişkenleriyle birlikte durur. <code>yield</code> o ayraçtır.</p>
+<div class="alan genis" id="kumanda"><h3>Üreteç kumandası</h3></div>
+<p>Her basışta gelen nesnenin iki parçası var: <code>value</code> uzatılan değer, <code>done</code> “bitti mi?” sorusunun cevabı.</p>
+
+<h2 id="tembel">Neden gerek duyalım? Çünkü tembeldir</h2>
+<p>Bir listenin yalnızca başına ihtiyacın varsa tamamını hazırlamak boşa emektir. Fırıncı da sabahtan bin simidi tezgâha dizmez, müşteri geldikçe çıkarır. Üreteç, istenmeyen değeri hiç hesaplamaz.</p>
+<div class="deney" data-ad="Kaç simit pişti?"><div class="aciklama">İki fırın da sana üç simit veriyor. Kaç tane pişirdiklerini karşılaştır.</div><script type="text/plain">
+let pisen = 0;
+function pisir(n) { pisen++; return "simit " + n; }
+
+function hepsi() {                  // önce bin simidi pişirir
+  let tezgah = [];
+  for (let n = 1; n <= 1000; n++) tezgah.push(pisir(n));
+  return tezgah;
+}
+function* istedikce() {             // istendikçe pişirir
+  for (let n = 1; n <= 1000; n++) yield pisir(n);
+}
+
+let [a, b, c] = hepsi();
+console.log(c, "için pişen:", pisen);
+
+pisen = 0;
+let [x, y, z] = istedikce();
+console.log(z, "için pişen:", pisen);
+</script></div>
+<p>Bu yüzden üreteç sonsuz bir diziyi bile tarif edebilir. Aşağıdaki <code>asallar</code>'ın döngüsünde bitiş koşulu yok; programı donduran bir şey de yok, çünkü her <code>yield</code>'de durup istenmeyi bekliyor.</p>
+<div class="deney" data-ad="Sonsuz ama tembel"><script type="text/plain">
+function* asallar() {
+  let bulunan = [];
+  for (let n = 2; ; n++) {
+    if (bulunan.every(a => n % a !== 0)) {
+      bulunan.push(n);
+      yield n;
+    }
+  }
+}
+function* al(kac, kaynak) {
+  if (kac <= 0) return;
+  for (let x of kaynak) {
+    yield x;
+    if (--kac === 0) return;
+  }
+}
+console.log([...al(12, asallar())]);
+</script></div>
+<div class="tuzak"><h3>Sonsuz üreteci yayma</h3>
+<p><code>[...asallar()]</code> yazarsan yayma işleci “bitti” cevabını bekler, o cevap hiç gelmez ve program kilitlenir. Sonsuz üreteci önce <code>al</code> gibi bir sınırla kes ya da <code>for/of</code> içinde <code>break</code> kullan.</p></div>
+
+<h2 id="yineleyici">Gezilebilen her yerde</h2>
+<p>Kumanda aynı zamanda bir yineleyicidir. Bu yüzden <code>for/of</code>, <code>...</code> ve yıkım onu doğrudan gezer. <code>yield* liste</code> ise “bu listenin bütün elemanlarını sırayla uzat” demektir.</p>
+<div class="deney" data-ad="Kumanda tek kullanımlıktır"><div class="aciklama">İkinci satır neden boş? Son satır neden dolu?</div><script type="text/plain">
+function* renkler() {
+  yield "kırmızı";
+  yield* ["sarı", "mavi"];
+  return "bitti";                   // for/of ve ... bunu göstermez
+}
+
+let kumanda = renkler();
+console.log("ilk gezi:", [...kumanda]);
+console.log("ikinci gezi:", [...kumanda]);
+console.log("yeni kumanda:", [...renkler()]);
+</script>
+<p class="ipucu">Üreteç başa sarmaz. İlk gezi kumandayı sonuna getirdi; ikinci gezide verecek bir şeyi kalmadı. Baştan başlamak için fonksiyonu yeniden çağırıp yeni bir kumanda alırsın.</p></div>
+
+<h2 id="iki-yon">İçeriye de değer girer</h2>
+<p><code>yield</code> çift yönlü bir kapıdır. Dışarıya bir değer uzatır; <code>next(x)</code> ile yolladığın <code>x</code> ise içeride o <code>yield</code> ifadesinin sonucu olur. İşte <code>await</code>'in arkasındaki fikir: fonksiyon bir promise uzatıp durur, promise sonuçlanınca biri <code>next(sonuç)</code> diyerek onu uyandırır.</p>
+<div class="deney" data-ad="await'in küçük kardeşi"><div class="aciklama"><code>yurut</code> yalnızca birkaç satır. <code>async</code> yazmadan aynı davranışı veriyor. Gerçek <code>await</code> bir de reddedilen promise'i hataya çevirir; onu burada atladık.</div><script type="text/plain">
+function yurut(uretec) {
+  const kumanda = uretec();
+  function adim(gelen) {
+    const { value, done } = kumanda.next(gelen);
+    if (!done) value.then(adim);    // sonuç gelince uyandır
+  }
+  adim();
+}
+const bekle = (ms, deger) => new Promise(coz => setTimeout(coz, ms, deger));
+
+yurut(function* () {
+  console.log("Sipariş verildi");
+  const icecek = yield bekle(400, "çay");
+  console.log(icecek, "geldi");
+  const yiyecek = yield bekle(300, "simit");
+  console.log(yiyecek, "geldi");
+});
+console.log("Bu satır beklemedi");
+</script></div>
+
+<h2 id="alistirma">Şimdi sen</h2>
+<div class="deney" data-ad="Nöbet çizelgesi" data-gorev><div class="aciklama">Sınıfta tahtayı her gün sıradaki kişi siliyor; liste bitince başa dönülüyor. <code>nobet(adlar)</code> üreteci bu sırayı sonsuza dek versin.</div>
+<script type="text/plain">
+function* nobet(adlar) {
+  for (let ad of adlar) yield ad;   // bir kez dönüp bitiyor
+}
+
+let sira = nobet(["Ela", "Can", "Su"]);
+for (let gun = 1; gun <= 5; gun++) {
+  console.log(gun + ". gün:", sira.next().value);
+}
+</script>
+<script type="text/plain" data-dil="test">
+let s = nobet(["Ela", "Can", "Su"]), l = [];
+for (let i = 0; i < 7; i++) l.push(s.next().value);
+kontrol("Liste bitince başa dönüyor", l.join(" ") === "Ela Can Su Ela Can Su Ela");
+kontrol("Hiç bitmiyor", s.next().done === false);
+kontrol("Boş listede kilitlenmeden bitiyor", nobet([]).next().done === true);
+</script>
+<p class="ipucu">Var olan döngünün dışına bir döngü daha gerekiyor. Koşul olarak <code>true</code> yazarsan boş listede hiç <code>yield</code>'e gelinmez ve program kilitlenir; başka ne sorabilirsin?</p>
+<script type="text/plain" data-dil="cozum">
+function* nobet(adlar) {
+  while (adlar.length > 0) yield* adlar;
+}
+</script></div>
+<div class="deney" data-ad="Bir sınıfa yineleyici ver" data-gorev><div class="aciklama"><a href="prototip.html#cok-bicim">Nesnelerin iç yüzü</a> konusunda <code>next()</code> metodunu elle yazmıştık. Üreteçle o iş üç satıra iner. <code>Hafta</code> sınıfını üreteçle gezilebilir yap: <code>bas</code> gününden başlayıp yedi günü sırayla versin.</div>
+<script type="text/plain">
+class Hafta {
+  constructor(bas) { this.bas = bas; }
+  // *[Symbol.iterator]() { … }
+}
+Hafta.GUNLER = ["pzt", "sal", "çar", "per", "cum", "cmt", "paz"];
+
+try {
+  console.log([...new Hafta(5)].join(" "));
+} catch (e) {
+  console.log("Henüz gezilemiyor:", e.message);
+}
+</script>
+<script type="text/plain" data-dil="test">
+kontrol("Cumartesiden başlıyor", [...new Hafta(5)].join(" ") === "cmt paz pzt sal çar per cum");
+let h = new Hafta(0), a = [...h], b = [...h];
+kontrol("İki kez gezilebiliyor", a.length === 7 && b.length === 7);
+</script>
+<p class="ipucu">Yıldızlı metodun içinde sıradan bir <code>for</code> döngüsü ve <code>yield</code> yeter. Sarmak için <code>% 7</code>.</p>
+<script type="text/plain" data-dil="cozum">
+class Hafta {
+  constructor(bas) { this.bas = bas; }
+  *[Symbol.iterator]() {
+    for (let i = 0; i < 7; i++) yield Hafta.GUNLER[(this.bas + i) % 7];
+  }
+}
+Hafta.GUNLER = ["pzt", "sal", "çar", "per", "cum", "cmt", "paz"];
+</script></div>
+<aside class="bugun"><p>ES2025 ile <code>take</code>, <code>filter</code>, <code>map</code> yineleyicilerin kendi metodu oldu: <code>asallar().take(12).toArray()</code> yukarıdaki <code>al</code> fonksiyonuna gerek bırakmaz (Chrome 122, Firefox 131 ve sonrası).</p></aside>
+</main>
+</body>
+</html>

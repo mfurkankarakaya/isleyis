@@ -1,6 +1,6 @@
 # İşleyiş
 
-JavaScript'in içeride nasıl çalıştığını gösteren, tamamen çevrimdışı ve etkileşimli bir Türkçe rehber. 23 konu, bir kod atölyesi ve bir sözlük içerir.
+JavaScript'in içeride nasıl çalıştığını gösteren, tamamen çevrimdışı ve etkileşimli bir Türkçe rehber. 24 konu, bir kod atölyesi ve bir sözlük içerir.
 
 ## Açmak
 

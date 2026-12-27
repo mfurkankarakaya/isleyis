@@ -60,6 +60,34 @@ if (!degiyorMu(bolum, { x: konum.x, y, boy }, "duvar")) konum.y = y;
 else if (tuslar.yukari &amp;&amp; hiz.y > 0) hiz.y = -ZIPLAMA;  // yere basıyorken
 else hiz.y = 0;</code></pre>
 
+<h3>İki kutu ne zaman üst üste?</h3>
+<p>Oyuncu notaya değdi mi? Her aktör bir dikdörtgen olduğu için soru kolaylaşır. İki kutu ancak <em>hem</em> yatayda <em>hem</em> dikeyde aynı aralığa giriyorsa çakışır. Yalnızca yatayda çakışan iki kutu, biri yerde öbürü bulutta duruyor olabilir.</p>
+<div class="deney" data-ad="Çarpışma denetimi" data-gorev><div class="aciklama"><code>ustUste(a, b)</code> iki kutu çakışıyorsa <code>true</code> versin. <code>x, y</code> sol üst köşe, <code>en, boy</code> büyüklük. Kenarları yalnızca değen kutular çakışmış sayılmaz; yoksa yerde duran oyuncu sürekli zemine çarpar.</div>
+<script type="text/plain">
+function ustUste(a, b) {
+  return a.x < b.x + b.en && a.x + a.en > b.x;   // yalnızca yatayı soruyor
+}
+
+const oyuncu = { x: 3, y: 8, en: 1, boy: 2 };
+const nota = { x: 3, y: 1, en: 1, boy: 1 };       // tam üstte, yedi kare yukarıda
+console.log("Değdi mi?", ustUste(oyuncu, nota));
+</script>
+<script type="text/plain" data-dil="test">
+const k = (x, y, en = 2, boy = 2) => ({ x, y, en, boy });
+kontrol("Çakışan kutular", ustUste(k(0, 0), k(1, 1)) === true && ustUste(k(1, 1), k(0, 0)) === true);
+kontrol("Biri öbürünün içinde", ustUste(k(0, 0, 10, 10), k(4, 4, 1, 1)) === true);
+kontrol("Aynı hizada ama biri yukarıda", ustUste(k(0, 0), k(0, 5)) === false);
+kontrol("Yan yana, uzakta", ustUste(k(0, 0), k(5, 0)) === false);
+kontrol("Kenarları değiyor ama girmiyor", ustUste(k(0, 0), k(2, 0)) === false && ustUste(k(0, 0), k(0, 2)) === false);
+</script>
+<p class="ipucu">Yatay için yazılmış iki karşılaştırmanın aynısını <code>y</code> ve <code>boy</code> ile yaz, <code>&amp;&amp;</code> ile ekle. <code>&lt;=</code> yazarsan son kontrol geçmez.</p>
+<script type="text/plain" data-dil="cozum">
+function ustUste(a, b) {
+  return a.x < b.x + b.en && a.x + a.en > b.x &&
+         a.y < b.y + b.boy && a.y + a.boy > b.y;
+}
+</script></div>
+
 <h2 id="kare">Kare döngüsü</h2>
 <p><code>requestAnimationFrame</code> her karede geçen süreyi hesaplamamızı sağlar. Kullanıcı başka sekmeye gidip dönerse “geçen süre” yirmi saniye olabilir ve oyuncu duvarların içinden geçer. Bu yüzden süreye bir üst sınır koyuyoruz.</p>
 <pre><code>function kareler(is) {
@@ -75,7 +103,7 @@ else hiz.y = 0;</code></pre>
   requestAnimationFrame(kare);
 }</code></pre>
 <p>Tuşlarda olaylar değil <em>durum</em> işimize yarar: “sağ ok şu an basılı mı?” <code>keydown</code> bir nesneye <code>true</code>, <code>keyup</code> <code>false</code> yazar; oyun döngüsü o nesneye bakar. Çizim de ayrı bir işlevdir: durumu alır, tuvale boyar, oyun kurallarından habersizdir. İstersen aynı oyunu HTML öğeleriyle de çizebilirsin.</p>
-<details><summary>Oyunun tam kodu nerede?</summary><p>Bu sayfadaki oyunun kaynağı <code>js/konu/oyun.js</code> dosyasında. Yaklaşık 200 satır, yorumlu. Bir kopyasını alıp yeni bir aktör ekle: mesela dokununca oyuncuyu fırlatan bir yay.</p></details>
+<details><summary>Oyunun tam kodu nerede?</summary><p>Bu sayfadaki oyunun kaynağı <code>js/konu/oyun.js</code> dosyasında. Yüz satırdan biraz uzun. Bir kopyasını alıp yeni bir aktör ekle: mesela dokununca oyuncuyu fırlatan bir yay.</p></details>
 </main>
 </body>
 </html>

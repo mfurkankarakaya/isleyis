@@ -42,6 +42,17 @@ console.log(kareler);
 <p>Dizilerin üç temel üst düzey metodu bir üretim bandı gibi arka arkaya dizilir. <code>filter</code> eler, <code>map</code> her parçayı dönüştürür, <code>reduce</code> hepsini tek değere indirger. İlk ikisi asıl diziye dokunmaz.</p>
 <div class="alan genis" id="bant-kutu"><h3>Veri bandı</h3><p>Hayalî bir çalma listesi banttan geçiyor. İstasyonları değiştir; alttaki kod da değişir.</p></div>
 
+<div class="tuzak"><h3>Süslü ayracı koydun, return'ü unuttun</h3>
+<p><code>n => n + 5</code> sonucu kendiliğinden döndürür. <code>n => { n + 5 }</code> ise bir fonksiyon gövdesi açar ve gövdede <code>return</code> yoktur. <code>map</code> hata vermez, sana aynı boyda ama <code>undefined</code> dolu bir dizi uzatır.</p></div>
+<div class="deney" data-ad="Boş gelen kutular"><div class="aciklama">Öğretmen herkese 5 puan ekliyor. Üç satır birbirine çok benziyor; hangisi neden boş geliyor?</div><script type="text/plain">
+let notlar = [60, 85];
+
+console.log(notlar.map(n => { n + 5 }));
+console.log(notlar.map(n => { return n + 5; }));
+console.log(notlar.map(n => n + 5));
+console.log(notlar.map(n => ({ not: n + 5 })));   // nesne için parantez
+</script></div>
+
 <h3>reduce'u sökelim</h3>
 <p>Üçlünün en zoru budur. Elinde bir birikim vardır; her elemanda birikimi günceller ve bir sonrakine devredersin. Adımlarken <code>birikim</code>'in değişimini izle.</p>
 <div class="adimlayici" data-ad="Birikim elden ele"><script type="text/plain">

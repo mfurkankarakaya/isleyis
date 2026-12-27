@@ -23,9 +23,9 @@
 <p class="giris">İki fikir, ikisi de fonksiyonun sıradan bir değer olmasından doğar. Kapanış, fonksiyonun doğduğu odayı hatırlamasıdır. Özyineleme, fonksiyonun işi kendi küçük kopyasına bırakmasıdır.</p>
 
 <h2 id="kapanis">Kapanış (closure)</h2>
-<p class="benzetme">Şehir dışına okumaya giden biri, mahallesini sırt çantasında götürür. Mahalle taşınmış gibi olur ama anahtarı hâlâ ondadır.</p>
-<p>Bir fonksiyon bitince yerel değişkenleri çoğunlukla silinir. Ama içeride yeni bir fonksiyon oluşturup dışarı verdiysen ve bu fonksiyon o değişkenleri kullanıyorsa, değişkenler onunla birlikte yaşamaya devam eder. Bellek bölümündeki mavi kutular bu sırt çantalarıdır.</p>
-<div class="adimlayici" data-ad="İki sayaç, iki ayrı çanta"><div class="aciklama"><code>sayacYap</code> iki kez çağrılıyor. Her çağrı kendi <code>n</code>'ini yaratıyor; sayaçlar birbirini etkilemiyor.</div><script type="text/plain">
+<p class="benzetme">Evden çıkarken not defterini yanına alırsın. Ev boşalsa da defter sendedir; açar okur, üstüne yazarsın.</p>
+<p>Bir fonksiyon bitince yerel değişkenleri çoğunlukla silinir. Ama içeride yeni bir fonksiyon oluşturup dışarı verdiysen ve bu fonksiyon o değişkenleri kullanıyorsa, değişkenler onunla birlikte yaşamaya devam eder. Ev, biten fonksiyondur; defter, onun değişkenleri. Aşağıda “Bellek” başlığı altındaki mavi çerçeveli kutular bu defterlerdir.</p>
+<div class="adimlayici" data-ad="İki sayaç, iki ayrı defter"><div class="aciklama"><code>sayacYap</code> iki kez çağrılıyor. Her çağrı kendi <code>n</code>'ini yaratıyor; sayaçlar birbirini etkilemiyor.</div><script type="text/plain">
 function sayacYap(baslangic) {
   let n = baslangic;
   return () => {
@@ -39,8 +39,8 @@ yolcu();
 bilet();
 console.log(yolcu(), bilet());
 </script></div>
-<p>Kapanış iki işte sürekli karşına çıkar. Birincisi <strong>ayarlı fonksiyon</strong> üretmek: <code>carpan(2)</code> sana “ikiyle çarp” fonksiyonunu verir. İkincisi <strong>gizlemek</strong>: yukarıdaki <code>n</code>'e dışarıdan kimse dokunamaz, tek yol verdiğin fonksiyondur.</p>
-<div class="deney" data-ad="Kapanış değeri değil, değişkeni tutar" data-adim><div class="aciklama">Üç zamanlayıcı 0, 1, 2 yazmalıydı. <code>var</code>, döngünün tamamı için tek değişken açar; üçü de onun son hâlini görür. <code>let</code> yap ve fark et.</div><script type="text/plain">
+<p>Kapanış iki işte sürekli karşına çıkar. Birincisi <strong>ayarlı fonksiyon</strong> üretmek: <code>carpan(2)</code> sana “ikiyle çarp” fonksiyonunu verir. İkincisi <strong>gizlemek</strong>: yukarıdaki <code>n</code>'e dışarıdan kimse dokunamaz, tek yol verdiğin fonksiyondur. Telefonundaki adım sayar da böyledir: sayıyı görürsün, yürüyerek artırırsın ama elinle 10.000 yazamazsın.</p>
+<div class="deney" data-ad="Kapanış değeri değil, değişkeni tutar" data-adim><div class="aciklama">Üç fonksiyon 0, 1, 2 vermeliydi. Yanılgı şu: fonksiyonun, oluşturulduğu andaki sayıyı kopyaladığını sanırız. Oysa defterin kendisini tutar, okurken içinde ne yazıyorsa onu görür. <code>var</code> bütün döngü için tek defter açar, <code>let</code> her tura yenisini. <code>var</code>'ı <code>let</code> yapıp yeniden çalıştır.</div><script type="text/plain">
 let isler = [];
 for (var i = 0; i < 3; i++) {
   isler.push(() => i);
@@ -129,7 +129,8 @@ function ode(kalan, paralar) {
   return null;
 }
 console.log(ode(6, [5, 3]));
-</script></div>
+</script>
+<p class="ipucu">7 için ilk para 5 ise 2 kalır, 2'yi ödeyecek para yok. İlk para 3 ise 4, sonra 1 kalır; o da ödenemez. Bütün yollar kapanınca fonksiyon <code>null</code> verir. 8'i dene: 5 ile 3 yeter.</p></div>
 <div class="deney" data-ad="İç içe listeyi düzleştir" data-gorev><div class="aciklama"><code>duzlestir([1, [2, [3, 4]], 5])</code> sonucu <code>[1, 2, 3, 4, 5]</code> olsun. Kaç kat iç içe olduğunu bilmiyorsun.</div>
 <script type="text/plain">
 function duzlestir(liste) {

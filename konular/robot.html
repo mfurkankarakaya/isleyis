@@ -61,6 +61,8 @@ function haritaYap(yollar) {
 <p class="benzetme">Suya taş attığında halka her yöne aynı hızla büyür. Kıyıdaki bir kayığa ilk değen dalga, en kısa yoldan gelendir.</p>
 <p>Yöntemin adı genişlik öncelikli arama. Bir iş listesi tut; bulunduğun yerle başla. Sıradaki yerin komşularını, oraya gelen yolla birlikte listenin <em>sonuna</em> ekle. Hedefe ilk ulaşan yol en kısasıdır. Daha önce uğradığın yeri tekrar ekleme.</p>
 <div class="alan genis" id="dalga"><h3>Dalgayı izle</h3></div>
+<div class="tuzak"><h3>Neden sona ekliyoruz da başa eklemiyoruz?</h3>
+<p>Başa eklersen arama bir yolun peşine takılıp köyün öbür ucuna kadar gider, yandaki evi en son sorar. Yine bir yol bulur ama en kısası olduğunun güvencesi kalmaz. Sona eklemek “önce bir adım ötedekiler, sonra iki adım ötedekiler” demektir; hedef görüldüğünde daha kısa bütün yollar çoktan denenmiştir.</p></div>
 
 <h2 id="seninki">Kendi robotunu yarıştır</h2>
 <p>Aşağıdaki robot navigasyonun aynısı: listedeki ilk paketle ilgileniyor. Oysa belki kapının önünde başka paket var. Bütün paketlere bakıp en kısa yolu olanı seçtir. <code>yolBul(nereden, nereye)</code>, <code>harita</code> ve <code>git</code> kullanıma hazır.</p>

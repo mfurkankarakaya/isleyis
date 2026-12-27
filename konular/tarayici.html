@@ -31,7 +31,32 @@
 <h2 id="html">HTML: bağışlayıcı bir dil</h2>
 <p>HTML, metnin içine yerleştirilen etiketlerle yapıyı anlatır: bu bir başlık, bu bir paragraf, bu bir bağlantı. Yazım yanlışına hata vermez. Eksik etiketi tamamlar, yanlış yerde duranı taşır ve her durumda bir ağaç üretir. Aşağıya bozuk HTML yaz, tarayıcının ne anladığını oku.</p>
 <div class="alan genis" id="onar"><h3>Tarayıcı ne anladı?</h3></div>
-<p>Özel işaretler kodla yazılır: <code>&amp;lt;</code> küçüktür, <code>&amp;amp;</code> ve işareti. Kullanıcının yazdığı metni HTML içine doğrudan yapıştırırsan, metnin içindeki etiketler de çalışır. Buna XSS denir ve web'in en yaygın güvenlik açıklarından biridir. Metni <code>innerHTML</code> ile değil <code>textContent</code> ile ekle.</p>
+<p>Özel işaretler kodla yazılır: <code>&amp;lt;</code> küçüktür, <code>&amp;amp;</code> ve işareti. Kullanıcının yazdığı metni HTML içine doğrudan yapıştırırsan, metnin içindeki etiketler de çalışır. Bir okul sitesinin yorum kutusunu düşün: biri yorum yerine bir <code>&lt;script></code> yazarsa, sayfayı açan herkesin tarayıcısında o kod çalışır. Buna XSS denir ve web'in en yaygın güvenlik açıklarından biridir. Sayfaya metin eklerken <code>innerHTML</code> değil <code>textContent</code> kullan.</p>
+<div class="deney" data-ad="Etiketi etkisiz kıl" data-gorev><div class="aciklama">Bazen HTML metnini kendin kurman gerekir. <code>kacir(metin)</code>, <code>&amp;</code>, <code>&lt;</code> ve <code>&gt;</code> işaretlerini kodlarına çevirsin. Aşağıdaki deneme işaretleri biliyor ama iki yerde yanılıyor; çıktıyı dikkatle oku.</div>
+<script type="text/plain">
+function kacir(metin) {
+  return metin
+    .replace("<", "&lt;")
+    .replace(">", "&gt;")
+    .replace("&", "&amp;");
+}
+console.log(kacir("<b>Ali & Can</b>"));
+</script>
+<script type="text/plain" data-dil="test">
+kontrol("Bütün işaretler çevriliyor, yalnızca ilki değil", !/[<>]/.test(kacir("<b>selam</b>")));
+kontrol("Çevrilen işaret ikinci kez çevrilmiyor", kacir("3 < 5") === "3 &lt; 5");
+kontrol("Hepsi birden", kacir("<b>Ali & Can</b>") === "&lt;b&gt;Ali &amp; Can&lt;/b&gt;");
+</script>
+<p class="ipucu"><code>replace("&lt;", …)</code> yalnızca ilk işareti değiştirir; hepsi için <code>/&lt;/g</code> yaz. Sıra da önemli: <code>&amp;</code> en sona kalırsa az önce kendi yazdığın <code>&amp;lt;</code> içindeki <code>&amp;</code> de çevrilir.</p>
+<script type="text/plain" data-dil="cozum">
+function kacir(metin) {
+  return metin
+    .replace(/&/g, "&amp;")      // önce bu: sonrakiler & ekliyor
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+console.log(kacir("<b>Ali & Can</b>"));
+</script></div>
 
 <h2 id="betik">Betik ne zaman çalışır?</h2>
 <p>Tarayıcı HTML'i yukarıdan aşağıya okur. Sade bir <code>&lt;script src></code> görünce okumayı bırakır, dosyayı indirir, çalıştırır, sonra devam eder. İki küçük sözcük bu bekleyişi değiştirir.</p>

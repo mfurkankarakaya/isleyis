@@ -92,7 +92,8 @@ function kare(simdi) {
   requestAnimationFrame(kare);
 }
 requestAnimationFrame(kare);
-</script></div>
+</script>
+<p class="ipucu"><code>* sure</code> olmadan top saniyede 140 değil, <em>her karede</em> 140 piksel gider ve duvarlar arasında ışınlanır. Sayıyı küçültüp idare edebilirsin ama bu kez hız ekrana bağlı kalır: saniyede 120 kare çizen ekranda top, 60 çizendekinin iki katı hızla gider.</p></div>
 <p>Resim çizmek için <code>drawImage</code> var. Resim yüklenmeden çizersen hiçbir şey görünmez, önce <code>load</code> olayını bekle. Tek dosyada yan yana duruşlar içeren <strong>sprite</strong> sayfasından her karede bir parça kesip çizerek yürüyen karakter yapılır.</p>
 <div class="tuzak"><h3>Bulanık tuval</h3><p>Tuvalin iki boyu vardır: <code>width</code> özniteliği kaç piksel çizildiğini, CSS genişliği ekranda ne kadar yer kapladığını söyler. Yoğun ekranlarda ikisi aynıysa çizim bulanıklaşır. <code>tuval.width = genislik * devicePixelRatio</code> yapıp bağlamı aynı oranda <code>scale</code> et.</p></div>
 

@@ -25,7 +25,8 @@
 <div class="alan genis" id="editor"><h2>Editör</h2></div>
 
 <h2 id="akis">Tek yönlü trafik</h2>
-<p>Küçük arayüzlerde her parça ötekine doğrudan dokunur: renk değişince önizlemeyi güncelle, resim yüklenince kaydet düğmesini aç, geri alınca ikisini de… Parça sayısı artınca bağlar patlar. Çaresi trafiği tek yöne çevirmek:</p>
+<p class="benzetme">Lokantada müşteri mutfağa girip tencereyi karıştırmaz. İsteğini fişe yazdırır, fiş mutfağa gider, yemek oradan çıkar. Bir şey ters gittiğinde fişlere bakmak yeter.</p>
+<p>Küçük arayüzlerde her parça ötekine doğrudan dokunur: renk değişince önizlemeyi güncelle, resim yüklenince kaydet düğmesini aç, geri alınca ikisini de… Parça çoğaldıkça aralarındaki bağlantılar içinden çıkılmaz olur. On parça birbirine doğrudan dokunuyorsa 90 ayrı yol vardır, birini unutman kaçınılmazdır. Çaresi trafiği tek yöne çevirmek. Müşteri düğme, fiş eylem, mutfak da tek bir fonksiyon:</p>
 <ol><li>Uygulamanın bütün bilgisi tek bir <strong>durum</strong> nesnesinde.</li>
 <li>Kimse durumu elle değiştirmez. Bir <strong>eylem</strong> gönderir: “şu pikseller boyansın”.</li>
 <li>Tek bir fonksiyon eski durumla eylemi alıp yeni durumu üretir.</li>
@@ -45,6 +46,8 @@
   return { ...durum, ...eylem };
 }</code></pre>
 <p>Geri alma için ayrı bir düzenek yok. Resim hiç yerinde değiştirilmediği için eski resimler sağlam duruyor; onları bir listede tutmak yetiyor. Bir saniyeden sık değişiklikler tek adım sayılıyor, yoksa bir fırça darbesini geri almak için otuz kez basman gerekirdi.</p>
+<div class="tuzak"><h3>“Resmi yerinde boyasam daha hızlı olmaz mı?”</h3>
+<p>Olurdu, ama geri alma bozulurdu. <code>durum.resim.pikseller[5] = "red"</code> yazarsan geçmiş listesindeki resim de değişir, çünkü ikisi aynı diziyi gösterir. Geri al düğmesine basınca ekranda hiçbir şey olmaz ve nedenini bulmak saatler alır. Küçük bir diziyi kopyalamanın bedeli bunun yanında hiçtir.</p></div>
 
 <h2 id="resim">Değişmeyen resim</h2>
 <p>Resim; en, boy ve renklerden oluşan düz bir dizi. <code>(x, y)</code> noktası <code>x + y * en</code> sırasında durur. Boyama, eskisine dokunmadan yeni bir resim verir:</p>

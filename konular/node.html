@@ -52,7 +52,7 @@ createServer((istek, yanit) => {
   yanit.end(`&lt;h1>Merhaba&lt;/h1>&lt;p>İstediğin yol: ${istek.url}&lt;/p>`);
 }).listen(8000, "127.0.0.1");</code></pre>
 <p>Bunu çalıştırıp tarayıcıda <code>http://localhost:8000</code> adresini açarsan kendi bilgisayarınla konuşursun. <code>127.0.0.1</code> yazmak, sunucuyu yalnızca bu bilgisayara açar.</p>
-<div class="tuzak"><h3>Bu örnekte bilerek bırakılmış bir açık var</h3><p><code>istek.url</code> doğrudan HTML'in içine yazılıyor. Adresin içine etiket koyan biri sayfaya kendi kodunu sokabilir. Dışarıdan gelen her metni HTML'e koymadan önce <code>&lt;</code> ve <code>&amp;</code> işaretlerinden arındır.</p></div>
+<div class="tuzak"><h3>Bu örnekte bilerek bırakılmış bir açık var</h3><p><code>istek.url</code> doğrudan HTML'in içine yazılıyor. Adresin içine etiket koyan biri sayfaya kendi kodunu sokabilir. Dışarıdan gelen her metni HTML'e koymadan önce <code>&lt;</code> ve <code>&amp;</code> işaretlerini etkisiz kıl. Bunu yapan <code>kacir</code> fonksiyonunu <a href="tarayici.html#html">Tarayıcı ve web</a> konusunda yazmıştın.</p></div>
 
 <h3>Klasörden kaçış</h3>
 <p>Dosya sunan bir sunucuda istenen yolu diskteki yola çevirirsin. Biri <code>/../../parolalar.txt</code> isterse ne olur? Klasörden dışarı çıkıp her dosyayı okuyabilir. Tek satırlık kontrol yetmez, çünkü noktalar <code>%2e%2e</code> diye de yazılabilir ve <code>/kamu-gizli</code> adı da <code>/kamu</code> ile başlar.</p>

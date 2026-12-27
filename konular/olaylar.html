@@ -27,7 +27,7 @@
 <p>HTML'deki <code>onclick="…"</code> özniteliği de çalışır ama öğe başına tek dinleyiciye izin verir ve kodu belgeye karıştırır.</p>
 
 <h2 id="yayilim">Olay yol alır</h2>
-<p class="benzetme">Apartmanda bir kapı çalınınca ses önce bina girişinden duyulur, sonra merdivenden, sonra daireden. Dönüşte de aynı yoldan yankılanır.</p>
+<p class="benzetme">Bir kargocu sitedeki daireye paket getirir. Önce site kapısından, sonra apartman kapısından geçer, daireye varır. Çıkarken aynı kapılardan ters sırayla geçer. Her kapıdaki görevli onu iki kez görür.</p>
 <p>Bir düğmeye tıkladığında olay yalnızca düğmeye uğramaz. Pencereden düğmeye iner (<strong>yakalama</strong>), sonra düğmeden yukarı çıkar (<strong>kabarcıklanma</strong>). Dinleyiciler varsayılan olarak çıkışta çalışır. Aşağıdaki kutular gerçek; dinleyicileri de gerçek.</p>
 <div class="alan genis" id="yay"><h3>Olay yayılımı</h3></div>
 <p>Bu yol sayesinde yüz satırlık bir listeye yüz dinleyici bağlaman gerekmez. Listeye bir tane bağlar, <code>olay.target.closest("li")</code> ile hangi satır olduğunu sorarsın. Sonradan eklenen satırlar da kendiliğinden çalışır. Buna <strong>olay devri</strong> denir.</p>

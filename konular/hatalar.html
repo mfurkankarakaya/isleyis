@@ -126,7 +126,7 @@ function indirimli(liste, oran) {
 
 <h2 id="istisna">İstisnalar: acil çıkış</h2>
 <p>Bir fonksiyon işini yapamayacaksa iki yolu var. Özel bir değer döndürebilir (<code>null</code> gibi); o zaman çağıran her yerde bunu denetlemen gerekir. Ya da <code>throw</code> ile istisna fırlatır: yığındaki bütün fonksiyonlar bırakılır ve en yakın <code>catch</code>'e atlanır. Aradakilerin haberi bile olmaz.</p>
-<div class="adimlayici" data-ad="Yığından atlayış"><div class="aciklama"><code>fırlat</code> satırından sonra yığının bir anda nasıl boşaldığını izle.</div><script type="text/plain">
+<div class="adimlayici" data-ad="Yığından atlayış"><div class="aciklama"><code>throw</code> satırından sonra yığının bir anda nasıl boşaldığını izle.</div><script type="text/plain">
 function sayiOku(metin) {
   let n = Number(metin);
   if (Number.isNaN(n)) throw new Error("Sayı değil: " + metin);
